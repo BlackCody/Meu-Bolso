@@ -3,776 +3,482 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0d9488" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Meu Bolso" />
-  <link id="pwa-icon-link" rel="icon" type="image/svg+xml" href="" />
-  <link id="pwa-apple-icon-link" rel="apple-touch-icon" href="" />
-  <link id="pwa-manifest-link" rel="manifest" href="" />
-  <title>Meu Bolso — Compassa</title>
+  <meta name="theme-color" content="#059669" />
+  <title>Meu Bolso — Assistente Compassa</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class'
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
     };
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg-canvas: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-muted: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-soft: #e2e8f0;
+    }
+
+    html.dark {
+      --bg-canvas: #090d16;
+      --bg-surface: #111827;
+      --bg-muted: #182234;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-soft: #1f2937;
+    }
+
     * {
-      font-family: 'Inter', sans-serif;
-      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
     }
 
-    /* Paleta Modo Diurno (Claro) */
     body {
-      background-color: #f4f7f6;
-      color: #132a2e;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    /* Paleta Modo Noturno (Escuro) */
-    html.dark body {
-      background-color: #090d16;
-      color: #e6edf7;
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
-    /* Modo Celular */
-    body.view-mobile {
-      background-color: #dde5e3;
+    .anim-enter {
+      animation: fadeSlideUp 0.24s ease forwards;
     }
-    html.dark body.view-mobile {
-      background-color: #05080f;
-    }
-    body.view-mobile #app-shell {
-      width: 100%;
-      max-width: 375px;
-      min-height: calc(100dvh - 16px);
-      height: calc(100dvh - 16px);
-      margin: 8px auto;
+
+    /* Layout no modo Computador */
+    #app-shell.view-desktop {
+      max-width: 1120px;
+      height: calc(100vh - 2rem);
+      margin: 1rem auto;
       border-radius: 24px;
-      border: 1px solid #c5d3d0;
-      box-shadow: 0 20px 45px rgba(19, 42, 46, 0.14);
-      display: flex;
-      flex-direction: column;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 20px 50px -15px rgba(15, 23, 42, 0.22);
       overflow: hidden;
-      background-color: #fcfdfb;
     }
-    html.dark body.view-mobile #app-shell {
-      background-color: #0f1624;
-      border-color: #243249;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.72);
+
+    /* Layout no modo Celular */
+    #app-shell.view-mobile {
+      max-width: 420px;
+      height: 100dvh;
+      margin: 0 auto;
+      border-left: 1px solid var(--border-soft);
+      border-right: 1px solid var(--border-soft);
+      box-shadow: 0 12px 35px -10px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
     }
-    body.view-mobile #push-toast-container {
-      max-width: 355px !important;
-      width: calc(100% - 24px) !important;
-      top: 14px !important;
-    }
+
     @media (max-width: 480px) {
-      body.view-mobile #app-shell {
+      #app-shell.view-mobile {
         max-width: 100%;
         height: 100dvh;
-        min-height: 100dvh;
-        margin: 0;
-        border-radius: 0;
         border: none;
         box-shadow: none;
       }
-      body.view-mobile #push-toast-container {
-        max-width: 100% !important;
-        width: calc(100% - 20px) !important;
-        top: 12px !important;
-      }
-    }
-    body.view-mobile #sidebar-desktop {
-      display: none !important;
-    }
-    body.view-mobile #bottom-nav-mobile {
-      display: none !important;
-    }
-    body.view-mobile #top-nav-mobile {
-      display: flex !important;
-    }
-    body.view-mobile .desktop-grid {
-      grid-template-columns: 1fr !important;
-    }
-    body.view-mobile #main-content {
-      padding: 10px 12px;
-      font-size: 12.5px;
-    }
-    body.view-mobile .card-surface {
-      padding: 10px 12px !important;
-      border-radius: 16px !important;
-    }
-    body.view-mobile #chat-form {
-      padding: 6px 8px !important;
-      gap: 6px !important;
-    }
-    body.view-mobile #chat-form input {
-      font-size: 12.5px !important;
-      padding: 4px 6px !important;
-    }
-    body.view-mobile #chat-form button[type="submit"] {
-      padding: 8px 12px !important;
-      font-size: 12px !important;
     }
 
-    /* Modo Computador */
-    body.view-desktop {
-      background-color: #f4f7f6;
-    }
-    html.dark body.view-desktop {
-      background-color: #090d16;
-    }
-    body.view-desktop #app-shell {
-      width: 100%;
-      max-width: 100%;
-      min-height: 100dvh;
-      height: 100dvh;
-      margin: 0;
-      border-radius: 0;
-      border: none;
-      box-shadow: none;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      background-color: #f4f7f6;
-    }
-    html.dark body.view-desktop #app-shell {
-      background-color: #090d16;
-    }
-    body.view-desktop #sidebar-desktop {
-      display: flex !important;
-    }
-    body.view-desktop #bottom-nav-mobile {
-      display: none !important;
-    }
-    body.view-desktop #top-nav-mobile {
-      display: none !important;
-    }
-    body.view-desktop #main-content {
-      padding: 20px 24px;
-      font-size: 14px;
-    }
-
-    /* Cartões e superfícies */
-    .card-surface {
-      background: linear-gradient(180deg, rgba(255,255,255,0.99) 0%, rgba(248,251,250,0.97) 100%);
-      border: 1px solid #dce6e4;
-      box-shadow: 0 4px 18px -6px rgba(19, 42, 46, 0.06);
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-    }
-    .card-surface:hover {
-      border-color: #b7cbc6;
-      box-shadow: 0 8px 24px -8px rgba(19, 42, 46, 0.10);
-    }
-    html.dark .card-surface {
-      background: linear-gradient(180deg, rgba(23,33,51,0.97) 0%, rgba(15,22,36,0.96) 100%);
-      border-color: #26354d;
-      box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.58);
-    }
-    html.dark .card-surface:hover {
-      border-color: #364b6d;
-    }
-
-    /* Ajustes Dark Mode nos elementos */
-    html.dark header,
-    html.dark #top-nav-mobile,
-    html.dark #sidebar-desktop,
-    html.dark #bottom-nav-mobile {
-      background-color: rgba(15, 22, 36, 0.97) !important;
-      border-color: #1f2c42 !important;
-      color: #e6edf7 !important;
-    }
-    html.dark #chat-form,
-    html.dark .modal-box {
-      background-color: #131c2e !important;
-      border-color: #283852 !important;
-      color: #e6edf7 !important;
-    }
-    html.dark input,
-    html.dark select,
-    html.dark textarea {
-      background-color: #1a263d !important;
-      border-color: #2b3c59 !important;
-      color: #f1f5f9 !important;
-    }
-    html.dark input::placeholder,
-    html.dark textarea::placeholder {
-      color: #8fa3c2 !important;
-    }
-    html.dark .bubble-assistant {
-      background-color: #192438 !important;
-      border-color: #2a3a54 !important;
-      color: #e6edf7 !important;
-    }
-    html.dark .chip-btn {
-      background-color: #192438 !important;
-      border-color: #2a3a54 !important;
-      color: #dbe6f5 !important;
-    }
-    html.dark .chip-btn:hover {
-      background-color: #0d4a46 !important;
-      border-color: #14b8a6 !important;
-      color: #ffffff !important;
-    }
-
+    /* Barra de rolagem discreta */
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.45);
+      background: rgba(100, 116, 139, 0.35);
       border-radius: 9999px;
-    }
-
-    @keyframes slideDownFade {
-      from { opacity: 0; transform: translateY(-10px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes fadeOutUp {
-      from { opacity: 1; transform: translateY(0) scale(1); }
-      to { opacity: 0; transform: translateY(-8px) scale(0.98); }
-    }
-    @keyframes tabEnter {
-      from { opacity: 0; transform: translateX(12px) translateY(4px); }
-      to { opacity: 1; transform: translateX(0) translateY(0); }
-    }
-    @keyframes messagePop {
-      from { opacity: 0; transform: translateY(10px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes assistantArrive {
-      0% { opacity: 0; transform: translateX(-10px) translateY(6px) scale(0.96); }
-      65% { opacity: 1; transform: translateX(2px) translateY(0) scale(1.01); }
-      100% { opacity: 1; transform: translateX(0) translateY(0) scale(1); }
-    }
-    @keyframes modalPop {
-      from { opacity: 0; transform: translateY(10px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .notif-enter {
-      animation: slideDownFade 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .notif-exit {
-      animation: fadeOutUp 0.22s ease forwards;
-    }
-    .tab-animate {
-      animation: tabEnter 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .msg-animate {
-      animation: messagePop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .msg-assistant-animate {
-      animation: assistantArrive 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .modal-animate {
-      animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .notif-enter, .notif-exit, .tab-animate, .msg-animate, .msg-assistant-animate, .modal-animate {
-        animation: none !important;
-      }
     }
   </style>
 </head>
-<body class="view-mobile">
-  <!-- Container de Notificações Toast / Desfazer -->
-  <div id="push-toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
-
-  <div id="app-shell">
-    <!-- Cabeçalho Superior -->
-    <header class="h-14 shrink-0 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-4 flex items-center justify-between gap-2">
+<body class="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-main)]">
+  <div id="app-shell" class="view-mobile flex flex-col bg-[var(--bg-surface)] transition-all duration-200">
+    <!-- Cabeçalho superior -->
+    <header class="shrink-0 px-3.5 py-2.5 border-b border-[var(--border-soft)] bg-[var(--bg-surface)] flex items-center justify-between gap-2 relative z-30">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center shrink-0 shadow-sm">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path>
-            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>
+        <!-- Logo SVG do Meu Bolso -->
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
           </svg>
         </div>
-        <div class="truncate">
+        <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <span class="font-bold text-sm sm:text-base tracking-tight">Meu Bolso</span>
-            <span class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">v1</span>
+            <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Meu Bolso</h1>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Compassa</span>
           </div>
-          <p id="header-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Assistente Compassa</p>
+          <p id="header-subtitle" class="text-[11px] text-[var(--text-muted)] truncate">Assistente Compassa</p>
         </div>
       </div>
 
-      <!-- Controles rápidos: Ocultar valores, Modo Escuro e Celular/Computador -->
+      <!-- Ações rápidas no topo -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button
-          id="btn-privacy"
-          onclick="togglePrivacy()"
-          title="Ocultar ou mostrar valores"
-          class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-        >
-          <svg id="icon-eye-open" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
-            <circle cx="12" cy="12" r="3"></circle>
-          </svg>
-          <svg id="icon-eye-closed" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
-            <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
-            <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
-            <line x1="2" x2="22" y1="2" y2="22"></line>
-          </svg>
-        </button>
-
-        <button
-          id="btn-theme"
-          onclick="toggleTheme()"
-          title="Alternar modo claro/escuro"
-          class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-        >
-          <svg id="icon-sun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2"></path>
-            <path d="M12 20v2"></path>
-            <path d="m4.93 4.93 1.41 1.41"></path>
-            <path d="m17.66 17.66 1.41 1.41"></path>
-            <path d="M2 12h2"></path>
-            <path d="M20 12h2"></path>
-            <path d="m6.34 17.66-1.41 1.41"></path>
-            <path d="m19.07 4.93-1.41 1.41"></path>
-          </svg>
-          <svg id="icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-          </svg>
-        </button>
-
-        <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700">
+        <!-- Alternar Celular / Computador -->
+        <div class="flex items-center rounded-xl bg-[var(--bg-muted)] border border-[var(--border-soft)] p-0.5 text-[11px] font-semibold">
           <button
-            id="btn-view-mobile"
+            id="btn-mode-mobile"
+            type="button"
             onclick="setViewMode('mobile')"
-            class="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium transition"
+            class="px-2 py-1 rounded-lg transition cursor-pointer"
             title="Modo Celular"
           >
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect>
-              <path d="M12 18h.01"></path>
-            </svg>
-            <span class="hidden sm:inline">Celular</span>
+            Celular
           </button>
           <button
-            id="btn-view-desktop"
+            id="btn-mode-desktop"
+            type="button"
             onclick="setViewMode('desktop')"
-            class="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium transition"
+            class="px-2 py-1 rounded-lg transition cursor-pointer"
             title="Modo Computador"
           >
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="20" height="14" x="2" y="3" rx="2"></rect>
-              <line x1="8" x2="16" y1="21" y2="21"></line>
-              <line x1="12" x2="12" y1="17" y2="21"></line>
-            </svg>
-            <span class="hidden sm:inline">PC</span>
+            PC
           </button>
+        </div>
+
+        <!-- Botão ocultar valores (olhinho) -->
+        <button
+          id="btn-privacy"
+          type="button"
+          onclick="togglePrivacy()"
+          class="p-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-muted)] hover:bg-slate-200/70 dark:hover:bg-slate-800 transition cursor-pointer"
+          title="Ocultar ou mostrar valores"
+          aria-label="Ocultar ou mostrar valores"
+        >
+          <span id="icon-privacy" class="text-xs font-bold leading-none">👁️</span>
+        </button>
+
+        <!-- Botão tema claro/escuro -->
+        <button
+          id="btn-theme"
+          type="button"
+          onclick="toggleTheme()"
+          class="p-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-muted)] hover:bg-slate-200/70 dark:hover:bg-slate-800 transition cursor-pointer"
+          title="Alternar tema claro ou escuro"
+          aria-label="Alternar tema"
+        >
+          <span id="icon-theme" class="text-xs font-bold leading-none">🌙</span>
+        </button>
+
+        <!-- Três pontinhos (menu rápido de abas) -->
+        <div class="relative">
+          <button
+            type="button"
+            onclick="toggleMoreMenu()"
+            class="p-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-muted)] hover:bg-slate-200/70 dark:hover:bg-slate-800 transition cursor-pointer"
+            title="Menu de abas"
+            aria-label="Menu de abas"
+          >
+            <span class="text-xs font-extrabold tracking-widest leading-none">•••</span>
+          </button>
+
+          <div
+            id="more-menu-popover"
+            class="hidden absolute right-0 mt-2 w-48 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] shadow-xl p-1.5 z-50"
+          >
+            <button type="button" onclick="selectTabFromMore('chat')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[var(--bg-muted)] transition">💬 Compassa</button>
+            <button type="button" onclick="selectTabFromMore('debts')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[var(--bg-muted)] transition">🤝 Dívidas</button>
+            <button type="button" onclick="selectTabFromMore('expenses')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[var(--bg-muted)] transition">🧾 Gastos</button>
+            <button type="button" onclick="selectTabFromMore('goals')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[var(--bg-muted)] transition">🎯 Metas</button>
+            <button type="button" onclick="selectTabFromMore('notifications')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[var(--bg-muted)] transition">🔔 Alertas</button>
+            <button type="button" onclick="selectTabFromMore('settings')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[var(--bg-muted)] transition">⚙️ Dados & Pix</button>
+          </div>
         </div>
       </div>
     </header>
 
-    <!-- Corpo Principal -->
-    <div class="flex-1 flex flex-col min-h-0 overflow-hidden">
-      <!-- Navegação Superior (Modo Celular) -->
-      <nav id="top-nav-mobile" class="hidden shrink-0 bg-white/95 backdrop-blur-md border-b border-slate-200 px-2 py-1.5 items-center gap-1 overflow-x-auto custom-scroll">
-        <button data-tab="chat" onclick="switchTab('chat')" class="mobile-nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition"></button>
-        <button data-tab="debts" onclick="switchTab('debts')" class="mobile-nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition"></button>
-        <button data-tab="expenses" onclick="switchTab('expenses')" class="mobile-nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition"></button>
-        <button data-tab="goals" onclick="switchTab('goals')" class="mobile-nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition"></button>
-        <button data-tab="notifications" onclick="switchTab('notifications')" class="mobile-nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition"></button>
-        <button data-tab="settings" onclick="switchTab('settings')" class="mobile-nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition"></button>
-      </nav>
+    <!-- Barra de navegação para Modo Computador -->
+    <nav id="desktop-nav" class="hidden shrink-0 px-4 py-2 border-b border-[var(--border-soft)] bg-[var(--bg-muted)]/70 items-center gap-1.5 overflow-x-auto">
+      <button type="button" data-tab="chat" onclick="switchTab('chat')" class="desktop-nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap">Compassa</button>
+      <button type="button" data-tab="debts" onclick="switchTab('debts')" class="desktop-nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap">Dívidas</button>
+      <button type="button" data-tab="expenses" onclick="switchTab('expenses')" class="desktop-nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap">Gastos</button>
+      <button type="button" data-tab="goals" onclick="switchTab('goals')" class="desktop-nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap">Metas</button>
+      <button type="button" data-tab="notifications" onclick="switchTab('notifications')" class="desktop-nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap">Alertas</button>
+      <button type="button" data-tab="settings" onclick="switchTab('settings')" class="desktop-nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap">Dados & Pix</button>
+    </nav>
 
-      <div class="flex-1 flex min-h-0 overflow-hidden">
-        <!-- Barra Lateral (Modo Computador) -->
-        <aside id="sidebar-desktop" class="hidden w-64 shrink-0 bg-white border-r border-slate-200 flex-col justify-between p-3">
-          <nav class="space-y-1">
-            <button data-tab="chat" onclick="switchTab('chat')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition"></button>
-            <button data-tab="debts" onclick="switchTab('debts')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition"></button>
-            <button data-tab="expenses" onclick="switchTab('expenses')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition"></button>
-            <button data-tab="goals" onclick="switchTab('goals')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition"></button>
-            <button data-tab="notifications" onclick="switchTab('notifications')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition"></button>
-            <button data-tab="settings" onclick="switchTab('settings')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition"></button>
-          </nav>
+    <!-- Faixa de aviso discreto (feedback dentro do app) -->
+    <div id="status-banner" class="hidden shrink-0 px-3 py-1.5 text-xs font-medium bg-emerald-600 text-white flex items-center justify-between gap-2">
+      <span id="status-banner-text" class="truncate"></span>
+      <button type="button" onclick="hideBanner()" class="text-[11px] font-bold underline shrink-0 cursor-pointer">Fechar</button>
+    </div>
 
-          <div id="sidebar-summary" class="p-3 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-900 text-xs space-y-1.5"></div>
-        </aside>
+    <!-- Área principal: apenas UMA aba visível por vez -->
+    <main id="main-content" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-3 sm:p-4">
+      <!-- ABA 1: COMPASSA -->
+      <section id="tab-chat" class="h-full flex flex-col justify-between gap-2.5 anim-enter">
+        <!-- Resumo topo rápido -->
+        <div class="grid grid-cols-2 gap-2 shrink-0">
+          <div class="p-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)]">
+            <span class="text-[11px] text-[var(--text-muted)] block">Gastos no mês</span>
+            <strong id="chat-summary-expenses" class="text-sm sm:text-base font-bold text-rose-600 dark:text-rose-400">R$ 0,00</strong>
+          </div>
+          <div class="p-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)]">
+            <span class="text-[11px] text-[var(--text-muted)] block">A receber</span>
+            <strong id="chat-summary-receivable" class="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400">R$ 0,00</strong>
+          </div>
+        </div>
 
-        <!-- Área de Conteúdo -->
-        <main id="main-content" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6">
-              Quem me deve?
+        <!-- Mensagens do Compassa -->
+        <div id="chat-messages" class="flex-1 min-h-[160px] overflow-y-auto custom-scroll space-y-2.5 pr-1"></div>
+
+        <!-- Dicas rápidas perto da barra de digitação -->
+        <div class="shrink-0 space-y-2 pt-1 border-t border-[var(--border-soft)]">
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <button type="button" onclick="sendQuickPrompt('Como foi minha semana?')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 transition whitespace-nowrap cursor-pointer">
+              📅 Como foi minha semana?
             </button>
-            <button onclick="sendQuickPrompt('Quanto eu devo?')" class="chip-btn shrink-0 text-xs px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-emerald-400 hover:text-emerald-700 transition font-medium">
-              Quanto eu devo?
+            <button type="button" onclick="sendQuickPrompt('gastei 12 reais no cafe')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[var(--bg-muted)] border border-[var(--border-soft)] hover:border-emerald-500/50 transition whitespace-nowrap cursor-pointer">
+              ☕ Gastei R$ 12 no café
             </button>
-            <button onclick="sendQuickPrompt('Como foi minha semana?')" class="chip-btn shrink-0 text-xs px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-emerald-400 hover:text-emerald-700 transition font-medium">
-              Resumo da semana
-            </button>
-            <button onclick="sendQuickPrompt('comprei café 12')" class="chip-btn shrink-0 text-xs px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-emerald-400 hover:text-emerald-700 transition font-medium">
-              Gasto: café R$ 12
-            </button>
-            <button onclick="sendQuickPrompt('Lucas pegou 50 de almoço')" class="chip-btn shrink-0 text-xs px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-emerald-400 hover:text-emerald-700 transition font-medium">
-              Lucas pegou 50
+            <button type="button" onclick="sendQuickPrompt('lucas ta me devendo 45 do lanche')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[var(--bg-muted)] border border-[var(--border-soft)] hover:border-emerald-500/50 transition whitespace-nowrap cursor-pointer">
+              🤝 Lucas me deve R$ 45
             </button>
           </div>
 
-          <!-- Formulário de digitação + voz -->
-          <form id="chat-form" onsubmit="handleChatSubmit(event)" class="shrink-0 flex items-center gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm focus-within:ring-2 focus-within:ring-emerald-500/30 transition">
-            <input
-              id="chat-input"
-              type="text"
-              autocomplete="off"
-              placeholder="Fale com o Compassa... ex: comprei café de R$ 12 ou Lucas pegou 50"
-              class="flex-1 bg-transparent px-2.5 py-1.5 text-sm outline-none"
-            />
+          <!-- Formulário de envio + voz -->
+          <form id="chat-form" onsubmit="handleChatSubmit(event)" class="flex items-center gap-1.5">
             <button
               id="btn-voice"
               type="button"
               onclick="toggleVoiceInput()"
+              class="p-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] hover:bg-slate-200/70 dark:hover:bg-slate-800 transition shrink-0 cursor-pointer"
               title="Falar com o Compassa"
-              class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0"
+              aria-label="Falar com o Compassa"
             >
-              <svg id="icon-mic" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                <line x1="12" x2="12" y1="19" y2="22"></line>
-              </svg>
+              <span id="voice-icon" class="text-sm leading-none">🎤</span>
             </button>
+
+            <input
+              id="chat-input"
+              type="text"
+              placeholder="Fale ou escreva, ex.: comprei café 12 reais..."
+              class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              autocomplete="off"
+            />
+
             <button
               type="submit"
-              class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-semibold transition shrink-0"
+              class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shrink-0 cursor-pointer"
             >
               Enviar
             </button>
           </form>
-          <p id="voice-status" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 px-1 hidden"></p>
-        </section>
+        </div>
+      </section>
 
-        <!-- ABA 2: DÍVIDAS -->
-        <section id="tab-debts" class="tab-panel hidden max-w-5xl mx-auto space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-lg font-bold">Dívidas &amp; Empréstimos</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Gerencie quem te deve, o que você deve e o histórico de quitações.</p>
-            </div>
-            <button onclick="openDebtModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
-              + Nova Dívida
+      <!-- ABA 2: DÍVIDAS -->
+      <section id="tab-debts" class="hidden space-y-3 anim-enter">
+        <div class="p-3.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] space-y-2.5">
+          <h2 class="text-sm font-bold">Nova dívida ou cobrança</h2>
+          <form id="debt-form" onsubmit="handleAddDebt(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="debt-person" type="text" required placeholder="Nome da pessoa" class="px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-sm" />
+            <input id="debt-amount" type="number" step="0.01" min="0.01" required placeholder="Valor (R$)" class="px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-sm" />
+            <select id="debt-type" class="px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-sm">
+              <option value="receivable">Ela me deve (A receber)</option>
+              <option value="payable">Eu devo (A pagar)</option>
+            </select>
+            <input id="debt-desc" type="text" placeholder="Motivo (ex.: Uber, lanche)" class="px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-sm" />
+            <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition cursor-pointer">
+              Salvar registro
             </button>
+          </form>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="setDebtFilter('all')" id="filter-debt-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer">Todas</button>
+          <button type="button" onclick="setDebtFilter('receivable')" id="filter-debt-receivable" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-muted)] border border-[var(--border-soft)] cursor-pointer">A receber</button>
+          <button type="button" onclick="setDebtFilter('payable')" id="filter-debt-payable" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-muted)] border border-[var(--border-soft)] cursor-pointer">A pagar</button>
+        </div>
+
+        <div id="debts-list" class="space-y-2"></div>
+      </section>
+
+      <!-- ABA 3: GASTOS -->
+      <section id="tab-expenses" class="hidden space-y-3 anim-enter">
+        <div class="p-3.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[var(--text-muted)]">Limite mensal de gastos</span>
+            <span id="budget-label" class="text-xs font-bold">R$ 0,00 / R$ 1.200,00</span>
           </div>
-
-          <!-- Filtros e busca -->
-          <div class="card-surface rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <button data-debt-filter="all" onclick="setDebtFilter('all')" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition"></button>
-              <button data-debt-filter="receber" onclick="setDebtFilter('receber')" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition"></button>
-              <button data-debt-filter="pagar" onclick="setDebtFilter('pagar')" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition"></button>
-            </div>
-            <input
-              id="debt-search"
-              type="text"
-              oninput="renderDebts()"
-              placeholder="Buscar por nome ou motivo..."
-              class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-full sm:w-60 outline-none"
-            />
+          <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div id="budget-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
           </div>
+        </div>
 
-          <div id="debts-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <form id="expense-form" onsubmit="handleAddExpense(event)" class="p-3.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="expense-desc" type="text" required placeholder="Ex.: Café, mercado, Uber" class="px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-sm" />
+          <input id="expense-amount" type="number" step="0.01" min="0.01" required placeholder="Valor (R$)" class="px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-sm" />
+          <button type="submit" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition cursor-pointer">
+            Adicionar gasto
+          </button>
+        </form>
 
-          <!-- Histórico de movimentações -->
-          <div class="card-surface rounded-2xl p-4 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold">Histórico de Movimentações</h3>
-              <span class="text-[11px] text-slate-400">Últimas ações</span>
-            </div>
-            <div id="history-list" class="space-y-2 max-h-60 overflow-y-auto custom-scroll pr-1"></div>
-          </div>
-        </section>
+        <div id="expenses-list" class="space-y-2"></div>
+      </section>
 
-        <!-- ABA 3: GASTOS -->
-        <section id="tab-expenses" class="tab-panel hidden max-w-5xl mx-auto space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-lg font-bold">Gastos por Categoria</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Cadastre pelo Compassa (ex: "comprei café 12") ou manualmente.</p>
-            </div>
-            <button onclick="openExpenseModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
-              + Novo Gasto
-            </button>
-          </div>
+      <!-- ABA 4: METAS -->
+      <section id="tab-goals" class="hidden space-y-3 anim-enter">
+        <form id="goal-form" onsubmit="handleAddGoal(event)" class="p-3.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="goal-name" type="text" required placeholder="Nome da meta (ex.: Viagem)" class="px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-sm" />
+          <input id="goal-target" type="number" step="0.01" min="1" required placeholder="Valor alvo (R$)" class="px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-sm" />
+          <button type="submit" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition cursor-pointer">
+            Criar meta
+          </button>
+        </form>
 
-          <div class="card-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Total gasto no mês</p>
-              <p id="expenses-total-display" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5"></p>
-            </div>
-            <div class="flex items-center gap-2">
-              <label for="expense-category-filter" class="text-xs text-slate-500 dark:text-slate-400">Categoria:</label>
-              <select id="expense-category-filter" onchange="renderExpenses()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium outline-none"></select>
-            </div>
-          </div>
+        <div id="goals-list" class="space-y-2.5"></div>
+      </section>
 
-          <div id="expenses-list" class="space-y-2.5"></div>
-        </section>
-
-        <!-- ABA 4: METAS & RESUMO -->
-        <section id="tab-goals" class="tab-panel hidden max-w-5xl mx-auto space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-lg font-bold">Metas &amp; Resumo Mensal</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Acompanhe seus objetivos e o comparativo do mês.</p>
-            </div>
-            <button onclick="openGoalModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
-              + Nova Meta
-            </button>
-          </div>
-
-          <!-- Resumo Mensal -->
-          <div id="monthly-summary-card" class="card-surface rounded-2xl p-4 space-y-3"></div>
-
-          <!-- Lista de Metas -->
-          <div id="goals-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </section>
-
-        <!-- ABA 5: NOTIFICAÇÕES PERSONALIZADAS -->
-        <section id="tab-notifications" class="tab-panel hidden max-w-5xl mx-auto space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-lg font-bold">Notificações Personalizadas</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Edite mensagens, variáveis e teste qualquer notificação na hora.</p>
-            </div>
-            <button onclick="openNotifModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
-              + Nova Regra
-            </button>
-          </div>
-
-          <div class="card-surface rounded-2xl p-3.5 text-xs space-y-1.5">
-            <p class="font-semibold">Variáveis disponíveis:</p>
-            <div class="flex flex-wrap gap-1.5 text-[11px]">
-              <code class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">{total_receber}</code>
-              <code class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">{total_pagar}</code>
-              <code class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">{qtd_devedores}</code>
-              <code class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">{qtd_credores}</code>
-              <code class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">{maior_devedor}</code>
-              <code class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">{maior_divida}</code>
-              <code class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">{meta_principal}</code>
-              <code class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">{falta_meta}</code>
-              <code class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">{meta_percentual}</code>
-              <code class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">{data_hoje}</code>
-            </div>
-          </div>
-
-          <div id="notifications-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </section>
-
-        <!-- ABA 6: DADOS, PIX & PWA -->
-        <section id="tab-settings" class="tab-panel hidden max-w-3xl mx-auto space-y-4">
+      <!-- ABA 5: ALERTAS -->
+      <section id="tab-notifications" class="hidden space-y-3 anim-enter">
+        <div class="p-3.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-lg font-bold">Chave Pix, Instalar App &amp; Backup</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Seus dados ficam salvos no navegador (localStorage).</p>
+            <h2 class="text-sm font-bold">Notificações no celular</h2>
+            <p class="text-xs text-[var(--text-muted)]">Permita notificações do navegador para receber alertas no aparelho.</p>
           </div>
+          <button type="button" onclick="triggerTestDeviceNotification()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0 cursor-pointer">
+            Testar alerta
+          </button>
+        </div>
 
-          <!-- Chave Pix rápida -->
-          <div class="card-surface rounded-2xl p-4 space-y-2.5">
-            <h3 class="text-sm font-bold">Chave Pix Rápida</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Deixe sua chave salva para copiar com 1 toque quando precisar.</p>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input
-                id="pix-key-input"
-                type="text"
-                oninput="savePixKey(this.value)"
-                placeholder="Ex: seuemail@dominio.com, CPF ou telefone"
-                class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none"
-              />
-              <button
-                type="button"
-                onclick="copyPixKey()"
-                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shrink-0"
-              >
-                Copiar Pix
-              </button>
-            </div>
+        <!-- Sistema de modificação de notificação -->
+        <form id="custom-notification-form" onsubmit="handleSaveAndSendCustomNotification(event)" class="p-3.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">Personalizar notificação</h3>
+            <span class="text-[11px] text-[var(--text-muted)]">Salva e envia</span>
           </div>
-
-          <!-- Instalar no Celular (PWA) -->
-          <div class="card-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 class="text-sm font-bold">Instalar Meu Bolso no Celular</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Adicione o atalho na tela inicial para abrir em tela cheia.</p>
-            </div>
+          <input
+            id="notif-custom-title"
+            type="text"
+            maxlength="80"
+            placeholder="Título da notificação (ex.: Lembrete do Meu Bolso)"
+            class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-sm"
+          />
+          <textarea
+            id="notif-custom-body"
+            rows="2"
+            maxlength="220"
+            placeholder="Mensagem da notificação (ex.: Não esqueça de conferir seus gastos e cobranças de hoje.)"
+            class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-sm resize-none"
+          ></textarea>
+          <div class="flex items-center gap-2">
             <button
-              id="btn-install-pwa"
               type="button"
-              onclick="triggerInstallPWA()"
-              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+              onclick="saveCustomNotificationTemplate()"
+              class="px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-xs font-semibold cursor-pointer"
             >
-              Instalar / Como Adicionar
+              Salvar modelo
+            </button>
+            <button
+              type="submit"
+              class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer"
+            >
+              Enviar notificação modificada
             </button>
           </div>
+        </form>
 
-          <!-- Exportar / Importar / Resetar -->
-          <div class="card-surface rounded-2xl p-4 space-y-3">
-            <h3 class="text-sm font-bold">Backup &amp; Dados</h3>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">
-                Exportar JSON
-              </button>
-              <label class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition cursor-pointer">
-                Importar JSON
-                <input type="file" accept="application/json" onchange="importBackupJSON(event)" class="hidden" />
-              </label>
-              <button onclick="resetAllData()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
-                Resetar Dados de Exemplo
-              </button>
-            </div>
+        <div id="notifications-list" class="space-y-2"></div>
+      </section>
+
+      <!-- ABA 6: DADOS & PIX -->
+      <section id="tab-settings" class="hidden space-y-3 anim-enter">
+        <div class="p-3.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] space-y-2.5">
+          <h2 class="text-sm font-bold">Chave Pix rápida</h2>
+          <div class="flex items-center gap-2">
+            <input id="pix-input" type="text" placeholder="Digite sua chave Pix (CPF, e-mail, telefone ou aleatória)" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-sm" />
+            <button type="button" onclick="savePixKey()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Salvar</button>
+            <button type="button" onclick="copyPixKey()" class="px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-xs font-semibold cursor-pointer">Copiar Pix</button>
           </div>
-        </section>
-      </main>
-      </div>
-    </div>
+        </div>
 
-    <!-- Navegação Inferior Legada (Desativada no modo celular) -->
-    <nav id="bottom-nav-mobile" class="hidden"></nav>
-  </div>
+        <div class="p-3.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] space-y-2.5">
+          <h2 class="text-sm font-bold">Limite mensal (R$)</h2>
+          <div class="flex items-center gap-2">
+            <input id="budget-input" type="number" step="10" min="50" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-sm" />
+            <button type="button" onclick="saveMonthlyBudget()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Atualizar limite</button>
+          </div>
+        </div>
+      </section>
+    </main>
 
-  <!-- MODAL GENÉRICO -->
-  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center p-4">
-    <div id="modal-card" class="modal-box bg-white border border-slate-200 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto custom-scroll">
-      <div class="flex items-center justify-between">
-        <h3 id="modal-title" class="text-base font-bold"></h3>
-        <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
-      </div>
-      <div id="modal-body" class="space-y-3"></div>
-    </div>
+    <!-- Barra de navegação inferior no Modo Celular -->
+    <nav id="bottom-nav-mobile" class="grid shrink-0 bg-[var(--bg-surface)] border-t border-[var(--border-soft)] px-1.5 py-1.5 grid-cols-6 gap-1 items-center z-20">
+      <button type="button" data-tab="chat" onclick="switchTab('chat')" class="mobile-nav-btn w-full py-1.5 px-1 rounded-xl text-[11px] font-semibold truncate transition cursor-pointer"></button>
+      <button type="button" data-tab="debts" onclick="switchTab('debts')" class="mobile-nav-btn w-full py-1.5 px-1 rounded-xl text-[11px] font-semibold truncate transition cursor-pointer"></button>
+      <button type="button" data-tab="expenses" onclick="switchTab('expenses')" class="mobile-nav-btn w-full py-1.5 px-1 rounded-xl text-[11px] font-semibold truncate transition cursor-pointer"></button>
+      <button type="button" data-tab="goals" onclick="switchTab('goals')" class="mobile-nav-btn w-full py-1.5 px-1 rounded-xl text-[11px] font-semibold truncate transition cursor-pointer"></button>
+      <button type="button" data-tab="notifications" onclick="switchTab('notifications')" class="mobile-nav-btn w-full py-1.5 px-1 rounded-xl text-[11px] font-semibold truncate transition cursor-pointer"></button>
+      <button type="button" data-tab="settings" onclick="switchTab('settings')" class="mobile-nav-btn w-full py-1.5 px-1 rounded-xl text-[11px] font-semibold truncate transition cursor-pointer"></button>
+    </nav>
   </div>
 
   <script>
-    const STORAGE_KEY = 'meu_bolso_v1_state';
-    const EXPENSE_CATEGORIES = [
-      'Mercado',
-      'Contas & Moradia',
-      'Transporte',
-      'Lanches & Restaurantes',
-      'Saúde',
-      'Lazer',
-      'Vestuário',
-      'Educação',
-      'Outros'
-    ];
-
-    let state = null;
-    let activeTab = 'chat';
-    let debtFilter = 'all';
-    let lastUndoAction = null;
-    let deferredInstallPrompt = null;
-    let recognitionInstance = null;
-    let isListeningVoice = false;
-
-    function uid(prefix = 'id') {
-      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
-    }
-
-    function todayISO() {
-      const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    }
-
-    function formatDateBR(iso) {
-      if (!iso) return 'Hoje';
-      const parts = String(iso).split('-');
-      if (parts.length !== 3) return String(iso);
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
+    const STORAGE_KEY = 'meu_bolso_compassa_clean_v1';
+    const TAB_META = {
+      chat: { label: 'Compassa', short: 'Compassa', subtitle: 'Assistente Compassa' },
+      debts: { label: 'Dívidas', short: 'Dívidas', subtitle: 'Quem te deve e o que você deve' },
+      expenses: { label: 'Gastos', short: 'Gastos', subtitle: 'Controle de gastos e limite mensal' },
+      goals: { label: 'Metas', short: 'Metas', subtitle: 'Objetivos e reservas' },
+      notifications: { label: 'Alertas', short: 'Alertas', subtitle: 'Notificações no celular' },
+      settings: { label: 'Dados', short: 'Dados', subtitle: 'Chave Pix e configurações' }
+    };
 
     function formatTimeNow() {
-      const d = new Date();
-      return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const now = new Date();
+      return now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     }
 
-    function formatBRL(val) {
-      if (state && state.privacyMode) return 'R$ ••••';
-      const num = Number(val) || 0;
+    function formatBRL(value) {
+      if (state && state.hideValues) return 'R$ ••••';
+      const num = Number(value) || 0;
       return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function capitalize(str) {
-      const s = String(str || '').trim();
-      if (!s) return '';
-      return s.charAt(0).toUpperCase() + s.slice(1);
-    }
-
     function getDefaultState() {
-      const today = todayISO();
       return {
         viewMode: 'mobile',
-        theme: 'light',
-        privacyMode: false,
+        activeTab: 'chat',
+        darkMode: false,
+        hideValues: false,
+        debtFilter: 'all',
         pixKey: '',
-        debts: [
-          { id: uid('d'), person: 'Lucas', amount: 80, type: 'receber', reason: 'Uber da sexta', date: today, paid: false },
-          { id: uid('d'), person: 'Mariana', amount: 45, type: 'receber', reason: 'Lanche', date: today, paid: false },
-          { id: uid('d'), person: 'Rafael', amount: 120, type: 'pagar', reason: 'Ingresso do show', date: today, paid: false }
-        ],
-        expenses: [
-          { id: uid('e'), desc: 'Café coado', amount: 12, category: 'Mercado', date: today },
-          { id: uid('e'), desc: 'Conta de internet', amount: 110, category: 'Contas & Moradia', date: today },
-          { id: uid('e'), desc: 'Corrida de aplicativo', amount: 24, category: 'Transporte', date: today }
-        ],
-        goals: [
-          { id: uid('g'), title: 'Reserva de Emergência', target: 3000, current: 1150, deadline: '2027-06-30' },
-          { id: uid('g'), title: 'Viagem de Férias', target: 1800, current: 620, deadline: '2027-03-15' }
-        ],
-        history: [
-          { id: uid('h'), title: 'Início do Meu Bolso', detail: 'Exemplos iniciais carregados', time: formatTimeNow(), date: formatDateBR(today) }
-        ],
-        notifications: [
+        monthlyBudget: 1200,
+        customNotification: {
+          title: 'Meu Bolso — Lembrete',
+          body: 'Seu assistente Compassa está pronto para anotar gastos e cobranças.'
+        },
+        messages: [
           {
-            id: uid('n'),
-            title: 'Cobrança amigável',
-            message: 'Você tem {total_receber} a receber de {qtd_devedores} pessoa(s). Maior valor: {maior_devedor}.',
-            scheduleType: 'fixed',
-            intervalMinutes: 180,
-            enabled: true
-          },
-          {
-            id: uid('n'),
-            title: 'Lembrete do que você deve',
-            message: 'Atenção: você tem {total_pagar} para pagar ({qtd_credores} pendência(s)).',
-            scheduleType: 'random',
-            minMinutes: 120,
-            maxMinutes: 360,
-            enabled: true
-          },
-          {
-            id: uid('n'),
-            title: 'Foco na meta',
-            message: 'Meta {meta_principal}: {meta_percentual}% concluído (faltam {falta_meta}).',
-            scheduleType: 'fixed',
-            intervalMinutes: 360,
-            enabled: true
-          }
-        ],
-        chatMessages: [
-          {
-            id: uid('m'),
+            id: 'msg-welcome',
             sender: 'assistant',
-            time: formatTimeNow(),
-            html: 'Olá! Eu sou o <strong>Compassa</strong>. Você pode falar comigo do seu jeito, sem formalidade:<br><br>• <em>"Lucas pegou 50 de almoço"</em><br>• <em>"Eu paguei tudo a Rafael"</em><br>• <em>"Comprei café de R$ 12"</em><br>• <em>"Quantas pessoas me devem?"</em> ou <em>"Como foi minha semana?"</em>'
+            text: 'Olá, Guilherme, o que você precisa?',
+            time: formatTimeNow()
           }
-        ]
+        ],
+        debts: [],
+        expenses: [],
+        goals: [],
+        notifications: []
       };
     }
 
@@ -785,1520 +491,925 @@
         return {
           ...def,
           ...parsed,
-          debts: Array.isArray(parsed.debts) ? parsed.debts : def.debts,
-          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : def.expenses,
-          goals: Array.isArray(parsed.goals) ? parsed.goals : def.goals,
-          history: Array.isArray(parsed.history) ? parsed.history : def.history,
-          notifications: Array.isArray(parsed.notifications) ? parsed.notifications : def.notifications,
-          chatMessages: Array.isArray(parsed.chatMessages) && parsed.chatMessages.length ? parsed.chatMessages : def.chatMessages
-        };
-      } catch (e) {
-        return getDefaultState();
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    }
-
-    function addHistory(title, detail) {
-      state.history.unshift({
-        id: uid('h'),
-        title,
-        detail,
-        time: formatTimeNow(),
-        date: formatDateBR(todayISO())
-      });
-      if (state.history.length > 40) {
-        state.history = state.history.slice(0, 40);
-      }
-    }
-
-    // ============ TEMA, PRIVACIDADE E MODO CELULAR/PC ============
-    function applyTheme() {
-      const isDark = state.theme === 'dark';
-      document.documentElement.classList.toggle('dark', isDark);
-      const sun = document.getElementById('icon-sun');
-      const moon = document.getElementById('icon-moon');
-      if (sun && moon) {
-        sun.classList.toggle('hidden', !isDark);
-        moon.classList.toggle('hidden', isDark);
-      }
-    }
-
-    function toggleTheme() {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      applyTheme();
-      saveState();
-      renderAll();
-    }
-
-    function applyPrivacy() {
-      const openIcon = document.getElementById('icon-eye-open');
-      const closedIcon = document.getElementById('icon-eye-closed');
-      if (openIcon && closedIcon) {
-        openIcon.classList.toggle('hidden', !!state.privacyMode);
-        closedIcon.classList.toggle('hidden', !state.privacyMode);
-      }
-    }
-
-    function togglePrivacy() {
-      state.privacyMode = !state.privacyMode;
-      applyPrivacy();
-      saveState();
-      renderAll();
-    }
-
-    function setViewMode(mode) {
-      state.viewMode = mode === 'desktop' ? 'desktop' : 'mobile';
-      document.body.classList.remove('view-mobile', 'view-desktop');
-      document.body.classList.add(`view-${state.viewMode}`);
-
-      const btnMob = document.getElementById('btn-view-mobile');
-      const btnDesk = document.getElementById('btn-view-desktop');
-      if (btnMob && btnDesk) {
-        btnMob.className = state.viewMode === 'mobile'
-          ? 'flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition'
-          : 'flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 transition';
-        btnDesk.className = state.viewMode === 'desktop'
-          ? 'flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition'
-          : 'flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 transition';
-      }
-      saveState();
-    }
-
-    // ============ NAVEGAÇÃO ============
-    const TAB_META = {
-      chat: { label: 'Compassa', subtitle: 'Assistente financeiro informal' },
-      debts: { label: 'Dívidas', subtitle: 'Quem te deve e o que você deve' },
-      expenses: { label: 'Gastos', subtitle: 'Categorias e despesas do mês' },
-      goals: { label: 'Metas', subtitle: 'Objetivos e resumo mensal' },
-      notifications: { label: 'Alertas', subtitle: 'Notificações com botão de teste' },
-      settings: { label: 'Pix & App', subtitle: 'Chave Pix, instalar PWA e backup' }
-    };
-
-    function switchTab(tab) {
-      if (!TAB_META[tab]) return;
-      activeTab = tab;
-
-      document.querySelectorAll('.tab-panel').forEach(el => {
-        const isCurrent = el.id === `tab-${tab}`;
-        el.classList.toggle('hidden', !isCurrent);
-        if (isCurrent) {
-          el.classList.remove('tab-animate');
-          void el.offsetWidth;
-          el.classList.add('tab-animate');
-        }
-      });
-
-      const sub = document.getElementById('header-subtitle');
-      if (sub) sub.textContent = TAB_META[tab].subtitle;
-
-      renderNavButtons();
-      renderAll();
-    }
-
-    function renderNavButtons() {
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const t = btn.getAttribute('data-tab');
-        const active = t === activeTab;
-        btn.className = active
-          ? 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 text-white shadow-sm transition'
-          : 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
-        btn.textContent = TAB_META[t].label;
-      });
-
-      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-        const t = btn.getAttribute('data-tab');
-        const active = t === activeTab;
-        btn.className = active
-          ? 'mobile-nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-xs transition'
-          : 'mobile-nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
-        btn.textContent = TAB_META[t].label;
-      });
-    }
-
-    // ============ MÉTRICAS E VARIÁVEIS ============
-    function getMetrics() {
-      const openReceber = state.debts.filter(d => !d.paid && d.type === 'receber');
-      const openPagar = state.debts.filter(d => !d.paid && d.type === 'pagar');
-
-      const totalReceber = openReceber.reduce((acc, d) => acc + Number(d.amount || 0), 0);
-      const totalPagar = openPagar.reduce((acc, d) => acc + Number(d.amount || 0), 0);
-
-      const uniqueDevedores = new Set(openReceber.map(d => d.person.toLowerCase().trim())).size;
-      const uniqueCredores = new Set(openPagar.map(d => d.person.toLowerCase().trim())).size;
-
-      const sortedRec = [...openReceber].sort((a, b) => Number(b.amount) - Number(a.amount));
-      const maiorDevedor = sortedRec.length
-        ? `${sortedRec[0].person} (${formatBRL(sortedRec[0].amount)})`
-        : 'nenhum';
-
-      const sortedPag = [...openPagar].sort((a, b) => Number(b.amount) - Number(a.amount));
-      const maiorDivida = sortedPag.length
-        ? `${sortedPag[0].person} (${formatBRL(sortedPag[0].amount)})`
-        : 'nenhuma';
-
-      const mainGoal = state.goals[0] || { title: 'Meta principal', target: 1000, current: 0 };
-      const targetVal = Math.max(1, Number(mainGoal.target || 0));
-      const currentVal = Number(mainGoal.current || 0);
-      const faltaMeta = Math.max(0, targetVal - currentVal);
-      const metaPercentual = Math.min(100, Math.round((currentVal / targetVal) * 100));
-
-      const totalExpenses = state.expenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
-
-      return {
-        totalReceber,
-        totalPagar,
-        uniqueDevedores,
-        uniqueCredores,
-        maiorDevedor,
-        maiorDivida,
-        mainGoalTitle: mainGoal.title,
-        faltaMeta,
-        metaPercentual,
-        totalExpenses,
-        dataHoje: formatDateBR(todayISO())
-      };
-    }
-
-    function interpolateVars(template) {
-      const m = getMetrics();
-      const map = {
-        '{total_receber}': formatBRL(m.totalReceber),
-        '{total_pagar}': formatBRL(m.totalPagar),
-        '{qtd_devedores}': String(m.uniqueDevedores),
-        '{qtd_credores}': String(m.uniqueCredores),
-        '{maior_devedor}': m.maiorDevedor,
-        '{maior_divida}': m.maiorDivida,
-        '{meta_principal}': m.mainGoalTitle,
-        '{falta_meta}': formatBRL(m.faltaMeta),
-        '{meta_percentual}': `${m.metaPercentual}%`,
-        '{data_hoje}': m.dataHoje
-      };
-      let out = String(template || '');
-      Object.entries(map).forEach(([k, v]) => {
-        out = out.split(k).join(v);
-      });
-      return out;
-    }
-
-    // ============ PARSER INFORMAL DO COMPASSA ============
-    function normalizeText(text) {
-      return String(text || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/r\$/g, ' ')
-        .replace(/([a-z])\1{2,}/g, '$1$1')
-        .replace(/[^a-z0-9,.\s]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    function levenshtein(a, b) {
-      const m = a.length;
-      const n = b.length;
-      if (!m) return n;
-      if (!n) return m;
-      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-      for (let i = 0; i <= m; i++) dp[i][0] = i;
-      for (let j = 0; j <= n; j++) dp[0][j] = j;
-      for (let i = 1; i <= m; i++) {
-        for (let j = 1; j <= n; j++) {
-          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
-        }
-      }
-      return dp[m][n];
-    }
-
-    function fuzzyMatchesWord(token, candidates) {
-      if (!token) return false;
-      return candidates.some(cand => {
-        if (token === cand) return true;
-        if (cand.length >= 4 && token.startsWith(cand.slice(0, 4))) return true;
-        const maxDist = cand.length <= 4 ? 1 : 2;
-        return levenshtein(token, cand) <= maxDist;
-      });
-    }
-
-    function extractAmount(normStr) {
-      const matches = [...normStr.matchAll(/(?:^|\s)(\d+(?:[.,]\d{1,2})?)(?=\s|$)/g)];
-      if (!matches.length) return null;
-      const raw = matches[matches.length - 1][1].replace(',', '.');
-      const val = parseFloat(raw);
-      return Number.isFinite(val) && val > 0 ? val : null;
-    }
-
-    function detectExpenseCategory(norm) {
-      const rules = [
-        { cat: 'Mercado', keys: ['cafe', 'acucar', 'arroz', 'feijao', 'mercado', 'supermercado', 'feira', 'acougue', 'pao', 'leite', 'manteiga', 'ovo', 'frango', 'carne', 'fruta', 'verdura', 'sabao', 'detergente', 'bolacha', 'biscoito'] },
-        { cat: 'Contas & Moradia', keys: ['internet', 'wifi', 'fibra', 'luz', 'energia', 'conta de luz', 'agua', 'saneamento', 'aluguel', 'condominio', 'gas', 'botijao', 'iptu', 'telefone', 'celular', 'plano'] },
-        { cat: 'Transporte', keys: ['uber', '99', 'taxi', 'onibus', 'metro', 'passagem', 'gasolina', 'alcool', 'etanol', 'diesel', 'combustivel', 'posto', 'estacionamento', 'pedagio', 'moto', 'carro', 'oficina'] },
-        { cat: 'Lanches & Restaurantes', keys: ['lanche', 'almoco', 'janta', 'jantar', 'pizza', 'hamburguer', 'burger', 'acai', 'padaria', 'restaurante', 'pastel', 'salgado', 'coxinha', 'sorvete', 'refri', 'refrigerante', 'cerveja', 'bar', 'delivery', 'ifood'] },
-        { cat: 'Saúde', keys: ['farmacia', 'remedio', 'medicamento', 'medico', 'consulta', 'exame', 'dentista', 'hospital', 'plano de saude', 'pomada', 'dipirona'] },
-        { cat: 'Lazer', keys: ['cinema', 'show', 'ingresso', 'jogo', 'festa', 'passeio', 'parque', 'praia', 'netflix', 'spotify', 'streaming', 'assinatura', 'lazer'] },
-        { cat: 'Vestuário', keys: ['roupa', 'camisa', 'camiseta', 'calca', 'short', 'bermuda', 'tenis', 'sapato', 'sandalia', 'chinelo', 'bone', 'vestido', 'blusa', 'loja'] },
-        { cat: 'Educação', keys: ['curso', 'faculdade', 'escola', 'apostila', 'livro', 'caderno', 'caneta', 'mensalidade', 'matricula'] }
-      ];
-
-      for (const rule of rules) {
-        if (rule.keys.some(k => norm.includes(k))) {
-          return rule.cat;
-        }
-      }
-      return 'Outros';
-    }
-
-    function findExistingContact(tokens, typeFilter = null) {
-      const ignore = new Set([
-        'compassa', 'eu', 'to', 'tô', 'estou', 'pegou', 'pego', 'pediu', 'deve', 'devendo',
-        'devo', 'divida', 'pagou', 'paguei', 'pagei', 'pguei', 'quitei', 'quitou', 'acertei',
-        'acertou', 'mandou', 'pix', 'tudo', 'parcela', 'parte', 'reais', 'real', 'conto',
-        'comprei', 'gastei', 'quanto', 'quantas', 'quem', 'me', 'mim', 'pra', 'pro', 'para',
-        'por', 'com', 'de', 'do', 'da', 'dos', 'das', 'ao', 'aos', 'a', 'o', 'um', 'uma',
-        'hoje', 'ontem', 'semana', 'resumo', 'como', 'foi', 'minha', 'meu', 'conta', 'internet'
-      ]);
-
-      const candidates = state.debts
-        .filter(d => !d.paid && (!typeFilter || d.type === typeFilter))
-        .map(d => ({ original: d.person, norm: normalizeText(d.person) }));
-
-      for (const tok of tokens) {
-        if (tok.length < 2 || ignore.has(tok) || /^\d/.test(tok)) continue;
-        for (const c of candidates) {
-          if (c.norm === tok || levenshtein(tok, c.norm) <= (c.norm.length <= 4 ? 1 : 2)) {
-            return c.original;
-          }
-        }
-      }
-      return null;
-    }
-
-    function extractPersonName(norm, tokens, skipWords) {
-      const stop = new Set([
-        ...skipWords,
-        'compassa', 'eu', 'to', 'estou', 'ja', 'me', 'mim', 'pra', 'pro', 'para', 'por',
-        'com', 'de', 'do', 'da', 'dos', 'das', 'ao', 'aos', 'a', 'o', 'os', 'as', 'um', 'uma',
-        'reais', 'real', 'conto', 'tudo', 'todo', 'toda', 'hoje', 'ontem', 'pix', 'dinheiro',
-        'valor', 'divida', 'parcela', 'parte', 'comprei', 'gastei', 'paguei', 'pagou', 'pegou', 'deve', 'devo'
-      ]);
-
-      // Tenta capturar nome logo após preposições comuns
-      const prepMatch = norm.match(/\b(?:ao|aos|a|pro|pra|para|com|do|da|de|pelo|pela)\s+([a-z]{2,18})\b/);
-      if (prepMatch && !stop.has(prepMatch[1]) && !/^\d+$/.test(prepMatch[1])) {
-        return capitalize(prepMatch[1]);
-      }
-
-      for (const tok of tokens) {
-        if (tok.length >= 2 && !/^\d+(?:[.,]\d+)?$/.test(tok) && !stop.has(tok)) {
-          return capitalize(tok);
-        }
-      }
-      return null;
-    }
-
-    function parseCompassaCommand(rawText) {
-      const norm = normalizeText(rawText);
-      const tokens = norm.split(' ').filter(Boolean);
-      const amount = extractAmount(norm);
-      const today = todayISO();
-
-      if (!norm) {
-        return 'Digite ou fale algo para o <strong>Compassa</strong>. Ex.: <em>"Lucas pegou 50"</em>, <em>"eu paguei tudo a Rafael"</em> ou <em>"comprei café 12"</em>.';
-      }
-
-      // 1. CONSULTA SEMANAL
-      if ((norm.includes('semana') || norm.includes('semanal')) && (norm.includes('como foi') || norm.includes('resumo') || norm.includes('gastei') || norm.includes('quanto') || tokens.length <= 4)) {
-        const weekExpenses = state.expenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
-        const m = getMetrics();
-        return `📊 <strong>Resumo da Semana</strong><br><br>• Total em gastos registrados: <strong>${formatBRL(weekExpenses)}</strong><br>• Ainda têm para te pagar: <strong>${formatBRL(m.totalReceber)}</strong> (${m.uniqueDevedores} pessoa(s))<br>• Você ainda tem a pagar: <strong>${formatBRL(m.totalPagar)}</strong> (${m.uniqueCredores} pendência(s))`;
-      }
-
-      // 2. CONSULTA: QUEM ME DEVE
-      const asksWhoOwesMe =
-        (norm.includes('me deve') || norm.includes('me devem') || norm.includes('quem deve') || norm.includes('quem ta devendo') || norm.includes('quem esta devendo') || norm.includes('a receber') || norm.includes('pegou dinheiro comigo')) &&
-        !norm.includes('quanto eu devo');
-
-      if (asksWhoOwesMe && amount === null) {
-        const list = state.debts.filter(d => !d.paid && d.type === 'receber');
-        if (!list.length) {
-          return 'Ninguém está te devendo no momento! 🎉';
-        }
-        const total = list.reduce((acc, d) => acc + Number(d.amount || 0), 0);
-        const itemsHtml = list.map(d =>
-          `<li>• <strong>${escapeHtml(d.person)}</strong> — <strong>${formatBRL(d.amount)}</strong> (${escapeHtml(d.reason || 'Sem motivo')} · pegou em ${formatDateBR(d.date)})</li>`
-        ).join('');
-        return `Você tem <strong>${list.length}</strong> registro(s) a receber, somando <strong>${formatBRL(total)}</strong>:<br><br><ul class="space-y-1">${itemsHtml}</ul>`;
-      }
-
-      // 3. CONSULTA: QUANTO EU DEVO
-      const asksWhatIOwe =
-        norm.includes('quanto eu devo') || norm.includes('o que eu devo') || norm.includes('que eu devo') ||
-        norm.includes('minhas dividas') || norm.includes('a pagar') || norm.includes('estou devendo') || norm.includes('to devendo');
-
-      if (asksWhatIOwe && amount === null) {
-        const list = state.debts.filter(d => !d.paid && d.type === 'pagar');
-        if (!list.length) {
-          return 'Você não tem nenhuma dívida pendente a pagar no momento! ✅';
-        }
-        const total = list.reduce((acc, d) => acc + Number(d.amount || 0), 0);
-        const itemsHtml = list.map(d =>
-          `<li>• Para <strong>${escapeHtml(d.person)}</strong> — <strong>${formatBRL(d.amount)}</strong> · motivo: <em>${escapeHtml(d.reason || 'Não informado')}</em> (${formatDateBR(d.date)})</li>`
-        ).join('');
-        return `Você deve um total de <strong>${formatBRL(total)}</strong>:<br><br><ul class="space-y-1">${itemsHtml}</ul>`;
-      }
-
-      // 4. QUITAÇÃO / PAGAMENTO (ex: "eu paguei tudo a Rafael", "acertei com Lucas", "Lucas me pagou 20", "quitei o Rafael")
-      const isSettlementVerb = tokens.some(t => fuzzyMatchesWord(t, ['paguei', 'pagei', 'pguei', 'pagou', 'quitei', 'quitou', 'acertei', 'acertou', 'recebi', 'mandou', 'baixar', 'baixa']));
-      const isFullPay = /\b(tudo|todo|toda|integral|completo|zerar|zerei|quitado)\b/.test(norm);
-
-      if (isSettlementVerb) {
-        const iPaidSomeone = /\b(eu paguei|paguei|pagei|pguei|quitei|acertei)\b/.test(norm) && !/\b(me pagou|me pagei|me quitou|me acertou|me mandou)\b/.test(norm);
-        const targetType = iPaidSomeone ? 'pagar' : 'receber';
-        const matchedPerson = findExistingContact(tokens, targetType) || findExistingContact(tokens, null);
-
-        if (matchedPerson) {
-          const openDebts = state.debts.filter(d => !d.paid && normalizeText(d.person) === normalizeText(matchedPerson));
-          if (!openDebts.length) {
-            return `Não encontrei dívida em aberto com <strong>${escapeHtml(matchedPerson)}</strong>.`;
-          }
-
-          if (isFullPay || amount === null) {
-            const sumPaid = openDebts.reduce((acc, d) => acc + Number(d.amount || 0), 0);
-            openDebts.forEach(d => { d.paid = true; });
-            addHistory('Dívida quitada pelo Compassa', `${matchedPerson} — ${formatBRL(sumPaid)}`);
-            saveState();
-            return `✅ Tudo certo! Marquei como quitado o saldo de <strong>${formatBRL(sumPaid)}</strong> com <strong>${escapeHtml(matchedPerson)}</strong>.`;
-          } else {
-            let remaining = amount;
-            let settledTotal = 0;
-            for (const d of openDebts) {
-              if (remaining <= 0) break;
-              const cur = Number(d.amount || 0);
-              if (remaining >= cur) {
-                settledTotal += cur;
-                remaining -= cur;
-                d.paid = true;
-              } else {
-                settledTotal += remaining;
-                d.amount = Number((cur - remaining).toFixed(2));
-                remaining = 0;
-              }
-            }
-            addHistory('Pagamento parcial pelo Compassa', `${matchedPerson} — ${formatBRL(settledTotal)}`);
-            saveState();
-            const restDebt = state.debts.filter(d => !d.paid && normalizeText(d.person) === normalizeText(matchedPerson)).reduce((a, b) => a + Number(b.amount || 0), 0);
-            return `✅ Registrei <strong>${formatBRL(settledTotal)}</strong> com <strong>${escapeHtml(matchedPerson)}</strong>. Restante em aberto: <strong>${formatBRL(restDebt)}</strong>.`;
-          }
-        }
-      }
-
-      // 5. CADASTRO DE GASTO COM CATEGORIA AUTOMÁTICA
-      const detectedCategory = detectExpenseCategory(norm);
-      const hasExpenseVerb = tokens.some(t => fuzzyMatchesWord(t, ['comprei', 'compro', 'gastei', 'gasto', 'passei', 'debitei', 'torrei', 'almoco', 'janta', 'mercado', 'feira', 'uber', 'gasolina', 'internet', 'luz', 'agua', 'energia', 'aluguel']));
-      const hasKnownDebtContact = Boolean(findExistingContact(tokens, null));
-
-      if (amount !== null && !hasKnownDebtContact && (hasExpenseVerb || detectedCategory !== 'Outros' || norm.includes('conta de') || norm.includes('paguei a'))) {
-        const cleanedDesc = norm
-          .replace(/\b(\d+(?:[.,]\d{1,2})?)\b/g, '')
-          .replace(/\b(compassa|eu|ja|comprei|compro|gastei|gasto|paguei|pagei|pguei|a|o|um|uma|no|na|de|do|da|pro|pra|para|por|reais|real|conto|r)\b/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-        const desc = cleanedDesc ? capitalize(cleanedDesc) : 'Gasto do dia';
-        state.expenses.unshift({
-          id: uid('e'),
-          desc,
-          amount,
-          category: detectedCategory,
-          date: today
-        });
-        addHistory('Gasto registrado pelo Compassa', `${desc} (${detectedCategory}) — ${formatBRL(amount)}`);
-        saveState();
-        return `✅ Tá certo! Seu gasto já foi cadastrado na aba <strong>Gastos</strong>.<br><br>• Descrição: <strong>${escapeHtml(desc)}</strong><br>• Valor: <strong>${formatBRL(amount)}</strong><br>• Categoria: <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 text-xs font-semibold">${detectedCategory}</span>`;
-      }
-
-      // 6. CADASTRO: O QUE EU DEVO
-      const iOwePattern = /\b(devo|devendo|to devendo|tô devendo|estou devendo|peguei emprestado|pegar emprestado)\b/.test(norm);
-      if (amount !== null && iOwePattern) {
-        const person = extractPersonName(norm, tokens, ['devo', 'devendo', 'estou', 'peguei', 'emprestado']) || 'Pessoa';
-        const reasonMatch = norm.match(/\b(?:de|por|motivo|porque|para)\s+([a-z0-9\s]{2,35})$/);
-        const reason = reasonMatch ? capitalize(reasonMatch[1].replace(/\b(\d+(?:[.,]\d{1,2})?)\b/g, '').trim()) : 'Empréstimo';
-        state.debts.unshift({
-          id: uid('d'),
-          person,
-          amount,
-          type: 'pagar',
-          reason: reason || 'Empréstimo',
-          date: today,
-          paid: false
-        });
-        addHistory('Dívida a pagar cadastrada', `Para ${person} — ${formatBRL(amount)}`);
-        saveState();
-        return `✅ Anotei! Você deve <strong>${formatBRL(amount)}</strong> para <strong>${escapeHtml(person)}</strong> (${escapeHtml(reason || 'Empréstimo')}).`;
-      }
-
-      // 7. CADASTRO: QUEM ME DEVE (ex: "Lucas pegou 50", "Mariana me deve 20")
-      const owesMePattern = /\b(pegou|pego|pediu|deve|devendo|me deve)\b/.test(norm) && !iOwePattern;
-      if (amount !== null && owesMePattern) {
-        const person = extractPersonName(norm, tokens, ['pegou', 'pego', 'pediu', 'deve', 'devendo']) || 'Contato';
-        const reasonMatch = norm.match(/\b(?:de|por|motivo|porque|pra|pro|para)\s+([a-z0-9\s]{2,35})$/);
-        const reason = reasonMatch ? capitalize(reasonMatch[1].replace(/\b(\d+(?:[.,]\d{1,2})?)\b/g, '').trim()) : 'Empréstimo';
-        state.debts.unshift({
-          id: uid('d'),
-          person,
-          amount,
-          type: 'receber',
-          reason: reason || 'Empréstimo',
-          date: today,
-          paid: false
-        });
-        addHistory('Dívida a receber cadastrada', `${person} — ${formatBRL(amount)}`);
-        saveState();
-        return `✅ Anotei! <strong>${escapeHtml(person)}</strong> pegou <strong>${formatBRL(amount)}</strong> (${escapeHtml(reason || 'Empréstimo')}) em ${formatDateBR(today)}.`;
-      }
-
-      return `Entendi que você falou: <em>"${escapeHtml(rawText)}"</em>.<br><br>Posso ajudar com:<br>• <strong>Dívidas:</strong> <em>"Lucas pegou 50"</em>, <em>"eu paguei tudo a Rafael"</em>, <em>"quem me deve?"</em>, <em>"quanto eu devo?"</em><br>• <strong>Gastos:</strong> <em>"comprei café de R$ 12"</em>, <em>"paguei conta de internet 110"</em><br>• <strong>Resumo:</strong> <em>"como foi minha semana?"</em>`;
-    }
-
-    // ============ RENDERIZAÇÃO DO CHAT E VOZ ============
-    function renderChat() {
-      const kpiBar = document.getElementById('chat-kpi-bar');
-      const msgContainer = document.getElementById('chat-messages');
-      if (!kpiBar || !msgContainer) return;
-
-      const m = getMetrics();
-      kpiBar.innerHTML = `
-        <div class="card-surface rounded-2xl p-2.5">
-          <p class="text-[10px] font-semibold uppercase text-emerald-600 dark:text-emerald-400">A receber</p>
-          <p class="text-sm font-extrabold mt-0.5 truncate">${formatBRL(m.totalReceber)}</p>
-        </div>
-        <div class="card-surface rounded-2xl p-2.5">
-          <p class="text-[10px] font-semibold uppercase text-rose-600 dark:text-rose-400">A pagar</p>
-          <p class="text-sm font-extrabold mt-0.5 truncate">${formatBRL(m.totalPagar)}</p>
-        </div>
-        <div class="card-surface rounded-2xl p-2.5">
-          <p class="text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">Gastos mês</p>
-          <p class="text-sm font-extrabold mt-0.5 truncate">${formatBRL(m.totalExpenses)}</p>
-        </div>
-      `;
-
-      msgContainer.innerHTML = state.chatMessages.map(msg => {
-        const isUser = msg.sender === 'user';
-        const animClass = isUser ? 'msg-animate' : 'msg-assistant-animate';
-        return `
-          <div class="flex ${isUser ? 'justify-end' : 'justify-start'} ${animClass}">
-            <div class="max-w-[86%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
-              isUser
-                ? 'bg-emerald-600 text-white rounded-br-sm shadow-xs'
-                : 'bubble-assistant bg-white border border-slate-200 text-slate-800 rounded-bl-sm shadow-2xs'
-            }">
-              <div>${msg.html}</div>
-              <div class="text-[10px] mt-1 ${isUser ? 'text-emerald-100 text-right' : 'text-slate-400'}">${escapeHtml(msg.time || '')}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      msgContainer.scrollTop = msgContainer.scrollHeight;
-    }
-
-    function sendQuickPrompt(text) {
-      const input = document.getElementById('chat-input');
-      if (input) input.value = text;
-      processUserMessage(text);
-      if (input) input.value = '';
-    }
-
-    function handleChatSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById('chat-input');
-      if (!input) return;
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = '';
-      processUserMessage(text);
-    }
-
-    function processUserMessage(text) {
-      state.chatMessages.push({
-        id: uid('m'),
-        sender: 'user',
-        time: formatTimeNow(),
-        html: escapeHtml(text)
-      });
-
-      const replyHtml = parseCompassaCommand(text);
-      state.chatMessages.push({
-        id: uid('m'),
-        sender: 'assistant',
-        time: formatTimeNow(),
-        html: replyHtml
-      });
-
-      if (state.chatMessages.length > 80) {
-        state.chatMessages = state.chatMessages.slice(-80);
-      }
-      saveState();
-      renderAll();
-    }
-
-    function setVoiceStatus(msg, isError = false) {
-      const el = document.getElementById('voice-status');
-      if (!el) return;
-      if (!msg) {
-        el.classList.add('hidden');
-        el.textContent = '';
-        return;
-      }
-      el.classList.remove('hidden');
-      el.className = `text-[11px] mt-1.5 px-1 ${isError ? 'text-rose-600 dark:text-rose-400 font-medium' : 'text-emerald-600 dark:text-emerald-400 font-medium'}`;
-      el.textContent = msg;
-    }
-
-    function resetVoiceButton() {
-      isListeningVoice = false;
-      const btn = document.getElementById('btn-voice');
-      if (btn) {
-        btn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600', 'animate-pulse');
-      }
-    }
-
-    function toggleVoiceInput() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        setVoiceStatus('Seu navegador não suporta reconhecimento de voz. Digite no campo acima.', true);
-        return;
-      }
-
-      if (isListeningVoice && recognitionInstance) {
-        try { recognitionInstance.stop(); } catch (e) {}
-        resetVoiceButton();
-        setVoiceStatus('');
-        return;
-      }
-
-      try {
-        const rec = new SpeechRec();
-        recognitionInstance = rec;
-        rec.lang = 'pt-BR';
-        rec.interimResults = true;
-        rec.maxAlternatives = 1;
-
-        let finalTranscript = '';
-
-        rec.onstart = () => {
-          isListeningVoice = true;
-          const btn = document.getElementById('btn-voice');
-          if (btn) btn.classList.add('bg-rose-600', 'text-white', 'border-rose-600', 'animate-pulse');
-          setVoiceStatus('Ouvindo você falar com o Compassa...');
-        };
-
-        rec.onresult = (event) => {
-          let interim = '';
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            const transcript = event.results[i][0].transcript;
-            if (event.results[i].isFinal) {
-              finalTranscript += transcript + ' ';
-            } else {
-              interim += transcript;
-            }
-          }
-          const input = document.getElementById('chat-input');
-          if (input) {
-            input.value = (finalTranscript || interim).trim();
-          }
-        };
-
-        rec.onerror = (event) => {
-          resetVoiceButton();
-          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-            setVoiceStatus('Permissão de microfone negada. Libere o microfone no navegador.', true);
-          } else if (event.error === 'no-speech') {
-            setVoiceStatus('Nenhuma fala detectada. Tente novamente.', true);
-          } else {
-            setVoiceStatus('Não foi possível capturar o áudio agora.', true);
-          }
-        };
-
-        rec.onend = () => {
-          const spoken = (finalTranscript || (document.getElementById('chat-input')?.value || '')).trim();
-          resetVoiceButton();
-          setVoiceStatus('');
-          if (spoken) {
-            const input = document.getElementById('chat-input');
-            if (input) input.value = '';
-            processUserMessage(spoken);
-          }
-        };
-
-        rec.start();
-      } catch (err) {
-        resetVoiceButton();
-        setVoiceStatus('Erro ao iniciar microfone. Verifique se está em HTTPS/localhost.', true);
-      }
-    }
-
-    // ============ DESFAZER (UNDO) ============
-    function showUndoToast(message, onUndo) {
-      lastUndoAction = onUndo;
-      const container = document.getElementById('push-toast-container');
-      if (!container) return;
-
-      const isMobile = state.viewMode === 'mobile' || window.innerWidth <= 480;
-      const toast = document.createElement('div');
-      toast.className = isMobile
-        ? 'pointer-events-auto bg-slate-900 text-white border border-slate-700 shadow-2xl rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 notif-enter w-full'
-        : 'pointer-events-auto bg-slate-900 text-white border border-slate-700 shadow-2xl rounded-2xl px-4 py-3 flex items-center justify-between gap-3 notif-enter';
-
-      toast.innerHTML = `
-        <span class="text-xs font-medium leading-snug">${escapeHtml(message)}</span>
-        <button type="button" class="undo-btn px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-bold shrink-0 transition">
-          Desfazer
-        </button>
-      `;
-
-      const undoBtn = toast.querySelector('.undo-btn');
-      if (undoBtn) {
-        undoBtn.addEventListener('click', () => {
-          if (typeof lastUndoAction === 'function') {
-            lastUndoAction();
-            lastUndoAction = null;
-          }
-          toast.remove();
-        });
-      }
-
-      container.appendChild(toast);
-      setTimeout(() => {
-        if (toast.parentElement) {
-          toast.classList.remove('notif-enter');
-          toast.classList.add('notif-exit');
-          setTimeout(() => toast.remove(), 220);
-        }
-      }, 6000);
-    }
-
-    // ============ DÍVIDAS ============
-    function setDebtFilter(f) {
-      debtFilter = f;
-      renderDebts();
-    }
-
-    function renderDebts() {
-      const filterBtns = document.querySelectorAll('.debt-filter-btn');
-      const labels = { all: 'Todas', receber: 'Me devem', pagar: 'Eu devo' };
-      filterBtns.forEach(btn => {
-        const f = btn.getAttribute('data-debt-filter');
-        const active = f === debtFilter;
-        btn.className = active
-          ? 'debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white transition'
-          : 'debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
-        btn.textContent = labels[f] || f;
-      });
-
-      const searchVal = normalizeText(document.getElementById('debt-search')?.value || '');
-      const listEl = document.getElementById('debts-list');
-      if (!listEl) return;
-
-      const filtered = state.debts.filter(d => {
-        if (debtFilter !== 'all' && d.type !== debtFilter) return false;
-        if (!searchVal) return true;
-        return normalizeText(d.person).includes(searchVal) || normalizeText(d.reason || '').includes(searchVal);
-      });
-
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="col-span-full card-surface rounded-2xl p-6 text-center text-xs text-slate-500 dark:text-slate-400">Nenhuma dívida encontrada.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(d => {
-        const isReceber = d.type === 'receber';
-        return `
-          <div class="card-surface rounded-2xl p-4 flex flex-col justify-between gap-3 ${d.paid ? 'opacity-65' : ''}">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-bold text-sm">${escapeHtml(d.person)}</span>
-                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-                    isReceber
-                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                      : 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
-                  }">${isReceber ? 'Me deve' : 'Eu devo'}</span>
-                  ${d.paid ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">Quitada</span>' : ''}
-                </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(d.reason || 'Sem motivo')} · ${formatDateBR(d.date)}</p>
-              </div>
-              <span class="text-base font-extrabold shrink-0">${formatBRL(d.amount)}</span>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <button onclick="togglePaidDebt('${d.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-                d.paid
-                  ? 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-                  : 'bg-emerald-600 hover:bg-emerald-700 text-white'
-              }">${d.paid ? 'Reabrir' : 'Dar baixa'}</button>
-              <div class="flex items-center gap-1.5">
-                <button onclick="openDebtModal('${d.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium">Editar</button>
-                <button onclick="deleteDebt('${d.id}')" class="px-2.5 py-1 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-xs font-medium">Excluir</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function togglePaidDebt(id) {
-      const idx = state.debts.findIndex(d => d.id === id);
-      if (idx === -1) return;
-      const prevPaid = state.debts[idx].paid;
-      state.debts[idx].paid = !prevPaid;
-      const personName = state.debts[idx].person;
-      addHistory(state.debts[idx].paid ? 'Dívida quitada' : 'Dívida reaberta', `${personName} — ${formatBRL(state.debts[idx].amount)}`);
-      saveState();
-      renderAll();
-
-      showUndoToast(`${personName} atualizado`, () => {
-        state.debts[idx].paid = prevPaid;
-        saveState();
-        renderAll();
-      });
-    }
-
-    function deleteDebt(id) {
-      const idx = state.debts.findIndex(d => d.id === id);
-      if (idx === -1) return;
-      const removed = state.debts[idx];
-      state.debts.splice(idx, 1);
-      addHistory('Dívida excluída', `${removed.person} — ${formatBRL(removed.amount)}`);
-      saveState();
-      renderAll();
-
-      showUndoToast(`Dívida de ${removed.person} removida`, () => {
-        state.debts.splice(idx, 0, removed);
-        saveState();
-        renderAll();
-      });
-    }
-
-    function openDebtModal(editId = null) {
-      const existing = editId ? state.debts.find(d => d.id === editId) : null;
-      openModal(existing ? 'Editar Dívida' : 'Nova Dívida', `
-        <form onsubmit="saveDebtFromModal(event, '${existing ? existing.id : ''}')" class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Tipo</label>
-            <select id="m-debt-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
-              <option value="receber" ${(!existing || existing.type === 'receber') ? 'selected' : ''}>Pessoa me deve (A receber)</option>
-              <option value="pagar" ${(existing && existing.type === 'pagar') ? 'selected' : ''}>Eu devo (A pagar)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Nome da pessoa</label>
-            <input id="m-debt-person" type="text" required value="${escapeHtml(existing ? existing.person : '')}" placeholder="Ex: Lucas" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Valor (R$)</label>
-            <input id="m-debt-amount" type="number" step="0.01" min="0.01" required value="${existing ? existing.amount : ''}" placeholder="50.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Motivo</label>
-            <input id="m-debt-reason" type="text" value="${escapeHtml(existing ? existing.reason : '')}" placeholder="Ex: Almoço, Uber..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Data</label>
-            <input id="m-debt-date" type="date" value="${existing ? existing.date : todayISO()}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancelar</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Salvar</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function saveDebtFromModal(e, editId) {
-      e.preventDefault();
-      const type = document.getElementById('m-debt-type').value;
-      const person = capitalize(document.getElementById('m-debt-person').value.trim());
-      const amount = parseFloat(document.getElementById('m-debt-amount').value);
-      const reason = document.getElementById('m-debt-reason').value.trim() || 'Não informado';
-      const date = document.getElementById('m-debt-date').value || todayISO();
-      if (!person || !Number.isFinite(amount) || amount <= 0) return;
-
-      if (editId) {
-        const d = state.debts.find(item => item.id === editId);
-        if (d) {
-          d.type = type;
-          d.person = person;
-          d.amount = amount;
-          d.reason = reason;
-          d.date = date;
-          addHistory('Dívida editada', `${person} — ${formatBRL(amount)}`);
-        }
-      } else {
-        state.debts.unshift({ id: uid('d'), type, person, amount, reason, date, paid: false });
-        addHistory('Nova dívida', `${person} — ${formatBRL(amount)}`);
-      }
-      saveState();
-      closeModal();
-      renderAll();
-    }
-
-    // ============ GASTOS ============
-    function renderExpenses() {
-      const sel = document.getElementById('expense-category-filter');
-      const currentFilter = sel ? sel.value : 'all';
-      if (sel) {
-        sel.innerHTML = `<option value="all">Todas</option>` + EXPENSE_CATEGORIES.map(c =>
-          `<option value="${c}" ${currentFilter === c ? 'selected' : ''}>${c}</option>`
-        ).join('');
-      }
-
-      const activeCat = sel ? sel.value : 'all';
-      const filtered = state.expenses.filter(e => activeCat === 'all' || e.category === activeCat);
-      const total = filtered.reduce((acc, e) => acc + Number(e.amount || 0), 0);
-
-      const totalEl = document.getElementById('expenses-total-display');
-      if (totalEl) totalEl.textContent = formatBRL(total);
-
-      const listEl = document.getElementById('expenses-list');
-      if (!listEl) return;
-
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="card-surface rounded-2xl p-6 text-center text-xs text-slate-500 dark:text-slate-400">Nenhum gasto nesta categoria.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(exp => `
-        <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-bold text-sm truncate">${escapeHtml(exp.desc)}</span>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">${escapeHtml(exp.category)}</span>
-            </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${formatDateBR(exp.date)}</p>
-          </div>
-          <div class="flex items-center gap-3 shrink-0">
-            <span class="font-extrabold text-sm">${formatBRL(exp.amount)}</span>
-            <button onclick="deleteExpense('${exp.id}')" class="px-2.5 py-1 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-xs font-medium transition">Excluir</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function deleteExpense(id) {
-      const idx = state.expenses.findIndex(e => e.id === id);
-      if (idx === -1) return;
-      const removed = state.expenses[idx];
-      state.expenses.splice(idx, 1);
-      addHistory('Gasto excluído', `${removed.desc} — ${formatBRL(removed.amount)}`);
-      saveState();
-      renderAll();
-
-      showUndoToast(`Gasto "${removed.desc}" excluído`, () => {
-        state.expenses.splice(idx, 0, removed);
-        saveState();
-        renderAll();
-      });
-    }
-
-    function openExpenseModal() {
-      openModal('Novo Gasto', `
-        <form onsubmit="saveExpenseFromModal(event)" class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Descrição</label>
-            <input id="m-exp-desc" type="text" required placeholder="Ex: Café, Conta de internet" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Valor (R$)</label>
-            <input id="m-exp-amount" type="number" step="0.01" min="0.01" required placeholder="12.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Categoria</label>
-            <select id="m-exp-cat" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
-              ${EXPENSE_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
-            </select>
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancelar</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Salvar</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function saveExpenseFromModal(e) {
-      e.preventDefault();
-      const desc = capitalize(document.getElementById('m-exp-desc').value.trim());
-      const amount = parseFloat(document.getElementById('m-exp-amount').value);
-      const category = document.getElementById('m-exp-cat').value;
-      if (!desc || !Number.isFinite(amount) || amount <= 0) return;
-
-      state.expenses.unshift({ id: uid('e'), desc, amount, category, date: todayISO() });
-      addHistory('Gasto adicionado', `${desc} (${category}) — ${formatBRL(amount)}`);
-      saveState();
-      closeModal();
-      renderAll();
-    }
-
-    // ============ METAS & RESUMO MENSAL ============
-    function renderGoals() {
-      const m = getMetrics();
-      const maxBar = Math.max(1, m.totalReceber, m.totalPagar, m.totalExpenses);
-      const recPct = Math.round((m.totalReceber / maxBar) * 100);
-      const pagPct = Math.round((m.totalPagar / maxBar) * 100);
-      const expPct = Math.round((m.totalExpenses / maxBar) * 100);
-
-      const summaryCard = document.getElementById('monthly-summary-card');
-      if (summaryCard) {
-        summaryCard.innerHTML = `
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold">Resumo Mensal</h3>
-            <span class="text-xs text-slate-400">${m.dataHoje}</span>
-          </div>
-          <div class="space-y-2.5 text-xs">
-            <div>
-              <div class="flex justify-between mb-1"><span>A receber</span><strong class="text-emerald-600 dark:text-emerald-400">${formatBRL(m.totalReceber)}</strong></div>
-              <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                <div class="h-full bg-emerald-500 rounded-full" style="width:${recPct}%"></div>
-              </div>
-            </div>
-            <div>
-              <div class="flex justify-between mb-1"><span>A pagar</span><strong class="text-rose-600 dark:text-rose-400">${formatBRL(m.totalPagar)}</strong></div>
-              <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                <div class="h-full bg-rose-500 rounded-full" style="width:${pagPct}%"></div>
-              </div>
-            </div>
-            <div>
-              <div class="flex justify-between mb-1"><span>Gastos registrados</span><strong>${formatBRL(m.totalExpenses)}</strong></div>
-              <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                <div class="h-full bg-amber-500 rounded-full" style="width:${expPct}%"></div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      const listEl = document.getElementById('goals-list');
-      if (!listEl) return;
-
-      if (!state.goals.length) {
-        listEl.innerHTML = `<div class="col-span-full card-surface rounded-2xl p-6 text-center text-xs text-slate-500">Nenhuma meta cadastrada ainda.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = state.goals.map(g => {
-        const target = Math.max(1, Number(g.target || 1));
-        const cur = Number(g.current || 0);
-        const pct = Math.min(100, Math.round((cur / target) * 100));
-        return `
-          <div class="card-surface rounded-2xl p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h4 class="font-bold text-sm">${escapeHtml(g.title)}</h4>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Meta: ${formatBRL(target)} · Prazo: ${formatDateBR(g.deadline)}</p>
-              </div>
-              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">${pct}%</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div class="h-full bg-emerald-600 rounded-full transition-all" style="width:${pct}%"></div>
-            </div>
-            <div class="flex items-center justify-between text-xs">
-              <span>Guardado: <strong>${formatBRL(cur)}</strong></span>
-              <div class="flex items-center gap-1.5 flex-wrap justify-end">
-                <button onclick="openAddGoalAmountModal('${g.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">+ Valor</button>
-                <button onclick="addGoalProgress('${g.id}', 50)" class="px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-semibold">+ R$ 50</button>
-                <button onclick="deleteGoal('${g.id}')" class="px-2 py-1 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50">Excluir</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openAddGoalAmountModal(id) {
-      const g = state.goals.find(item => item.id === id);
-      if (!g) return;
-      openModal(`Adicionar na meta: ${g.title}`, `
-        <form onsubmit="saveAddGoalAmount(event, '${g.id}')" class="space-y-3">
-          <p class="text-xs text-slate-500 dark:text-slate-400">Guardado atual: <strong>${formatBRL(g.current)}</strong> de <strong>${formatBRL(g.target)}</strong>.</p>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Quanto deseja adicionar? (R$)</label>
-            <input id="m-goal-add-val" type="number" step="0.01" min="0.01" required autofocus placeholder="Ex: 120.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancelar</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Adicionar</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function saveAddGoalAmount(e, id) {
-      e.preventDefault();
-      const input = document.getElementById('m-goal-add-val');
-      const addVal = parseFloat(input ? input.value : '');
-      if (!Number.isFinite(addVal) || addVal <= 0) return;
-      addGoalProgress(id, Number(addVal.toFixed(2)));
-      closeModal();
-    }
-
-    function addGoalProgress(id, addVal) {
-      const g = state.goals.find(item => item.id === id);
-      if (!g) return;
-      g.current = Number(g.current || 0) + addVal;
-      addHistory('Progresso na meta', `${g.title} + ${formatBRL(addVal)}`);
-      saveState();
-      renderAll();
-    }
-
-    function deleteGoal(id) {
-      state.goals = state.goals.filter(item => item.id !== id);
-      saveState();
-      renderAll();
-    }
-
-    function openGoalModal() {
-      openModal('Nova Meta', `
-        <form onsubmit="saveGoalFromModal(event)" class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Nome da meta</label>
-            <input id="m-goal-title" type="text" required placeholder="Ex: Reserva de emergência" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Valor alvo (R$)</label>
-            <input id="m-goal-target" type="number" step="0.01" min="1" required placeholder="2000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Já guardado (R$)</label>
-            <input id="m-goal-current" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Data alvo</label>
-            <input id="m-goal-date" type="date" value="${todayISO()}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancelar</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Salvar</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function saveGoalFromModal(e) {
-      e.preventDefault();
-      const title = capitalize(document.getElementById('m-goal-title').value.trim());
-      const target = parseFloat(document.getElementById('m-goal-target').value);
-      const current = parseFloat(document.getElementById('m-goal-current').value) || 0;
-      const deadline = document.getElementById('m-goal-date').value || todayISO();
-      if (!title || !Number.isFinite(target) || target <= 0) return;
-
-      state.goals.unshift({ id: uid('g'), title, target, current, deadline });
-      saveState();
-      closeModal();
-      renderAll();
-    }
-
-    // ============ NOTIFICAÇÕES PERSONALIZADAS + TESTE ============
-    function renderNotifications() {
-      const listEl = document.getElementById('notifications-list');
-      if (!listEl) return;
-
-      listEl.innerHTML = state.notifications.map(n => {
-        const preview = interpolateVars(n.message);
-        const freqLabel = n.scheduleType === 'random'
-          ? `Aleatória (${n.minMinutes || 60} a ${n.maxMinutes || 240} min)`
-          : `A cada ${n.intervalMinutes || 180} min`;
-
-        return `
-          <div class="card-surface rounded-2xl p-4 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-sm">${escapeHtml(n.title)}</span>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                  n.enabled
-                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                    : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
-                }">${n.enabled ? 'Ativa' : 'Pausada'}</span>
-              </div>
-              <p class="text-[11px] text-slate-400">${freqLabel}</p>
-              <p class="text-xs p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">${escapeHtml(preview)}</p>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <button onclick="testNotificationRule('${n.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-                Testar
-              </button>
-              <div class="flex items-center gap-1.5">
-                <button onclick="toggleNotificationRule('${n.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium">${n.enabled ? 'Pausar' : 'Ativar'}</button>
-                <button onclick="openNotifModal('${n.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium">Editar</button>
-                <button onclick="deleteNotificationRule('${n.id}')" class="px-2 py-1 rounded-lg text-rose-600 dark:text-rose-400 text-xs font-medium">Excluir</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function showPushToast(title, body) {
-      const container = document.getElementById('push-toast-container');
-      if (!container) return;
-
-      const isMobile = state.viewMode === 'mobile' || window.innerWidth <= 480;
-      const toast = document.createElement('div');
-      toast.className = isMobile
-        ? 'pointer-events-auto bg-white dark:bg-slate-900 border border-emerald-500/40 shadow-2xl rounded-2xl p-3.5 notif-enter w-full'
-        : 'pointer-events-auto bg-white dark:bg-slate-900 border border-emerald-500/40 shadow-2xl rounded-2xl p-4 notif-enter';
-
-      toast.innerHTML = `
-        <div class="flex items-start justify-between gap-2">
-          <p class="text-xs font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml(title)}</p>
-          <button type="button" onclick="this.closest('.notif-enter')?.remove()" class="text-[11px] text-slate-400 hover:text-slate-600">✕</button>
-        </div>
-        <p class="text-xs text-slate-700 dark:text-slate-200 mt-1 leading-relaxed">${escapeHtml(body)}</p>
-      `;
-
-      container.appendChild(toast);
-      setTimeout(() => {
-        if (toast.parentElement) {
-          toast.classList.remove('notif-enter');
-          toast.classList.add('notif-exit');
-          setTimeout(() => toast.remove(), 220);
-        }
-      }, 4500);
-    }
-
-    function toggleNotificationRule(id) {
-      const r = state.notifications.find(n => n.id === id);
-      if (!r) return;
-      r.enabled = !r.enabled;
-      saveState();
-      renderNotifications();
-    }
-
-    function deleteNotificationRule(id) {
-      state.notifications = state.notifications.filter(n => n.id !== id);
-      saveState();
-      renderNotifications();
-    }
-
-    function openNotifModal(editId = null) {
-      const existing = editId ? state.notifications.find(n => n.id === editId) : null;
-      openModal(existing ? 'Editar Notificação' : 'Nova Notificação', `
-        <form onsubmit="saveNotifFromModal(event, '${existing ? existing.id : ''}')" class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Título</label>
-            <input id="m-notif-title" type="text" required value="${escapeHtml(existing ? existing.title : '')}" placeholder="Ex: Lembrete diário" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Mensagem</label>
-            <textarea id="m-notif-msg" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">${escapeHtml(existing ? existing.message : 'Você tem {total_receber} a receber.')}</textarea>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Frequência</label>
-            <select id="m-notif-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
-              <option value="fixed" ${(!existing || existing.scheduleType === 'fixed') ? 'selected' : ''}>Intervalo fixo (minutos)</option>
-              <option value="random" ${(existing && existing.scheduleType === 'random') ? 'selected' : ''}>Intervalo aleatório (min - max)</option>
-            </select>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs font-semibold mb-1">Minutos (fixo / mín)</label>
-              <input id="m-notif-min" type="number" min="5" value="${existing ? (existing.scheduleType === 'random' ? existing.minMinutes : existing.intervalMinutes) : 180}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">Máx (se aleatório)</label>
-              <input id="m-notif-max" type="number" min="10" value="${existing && existing.maxMinutes ? existing.maxMinutes : 360}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            </div>
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancelar</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Salvar</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function saveNotifFromModal(e, editId) {
-      e.preventDefault();
-      const title = document.getElementById('m-notif-title').value.trim();
-      const message = document.getElementById('m-notif-msg').value.trim();
-      const scheduleType = document.getElementById('m-notif-type').value;
-      const minVal = Math.max(5, parseInt(document.getElementById('m-notif-min').value, 10) || 180);
-      const maxVal = Math.max(minVal + 5, parseInt(document.getElementById('m-notif-max').value, 10) || 360);
-      if (!title || !message) return;
-
-      const payload = {
-        title,
-        message,
-        scheduleType,
-        intervalMinutes: minVal,
-        minMinutes: minVal,
-        maxMinutes: maxVal,
-        enabled: true
-      };
-
-      if (editId) {
-        const idx = state.notifications.findIndex(n => n.id === editId);
-        if (idx !== -1) state.notifications[idx] = { ...state.notifications[idx], ...payload };
-      } else {
-        state.notifications.unshift({ id: uid('n'), ...payload });
-      }
-      saveState();
-      closeModal();
-      renderNotifications();
-    }
-
-    // ============ PIX, PWA & BACKUP ============
-    function renderSettings() {
-      const pixInput = document.getElementById('pix-key-input');
-      if (pixInput) pixInput.value = state.pixKey || '';
-    }
-
-    function savePixKey(val) {
-      state.pixKey = String(val || '').trim();
-      saveState();
-    }
-
-    function copyPixKey() {
-      const key = (document.getElementById('pix-key-input')?.value || state.pixKey || '').trim();
-      if (!key) {
-        showPushToast('Chave Pix vazia', 'Digite sua chave Pix primeiro para copiar.');
-        return;
-      }
-      state.pixKey = key;
-      saveState();
-
-      const temp = document.createElement('textarea');
-      temp.value = key;
-      document.body.appendChild(temp);
-      temp.select();
-      try {
-        document.execCommand('copy');
-        showPushToast('Chave Pix copiada!', key);
-      } catch (e) {
-        showPushToast('Chave Pix', key);
-      }
-      temp.remove();
-    }
-
-    function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `meu-bolso-backup-${todayISO()}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function importBackupJSON(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const parsed = JSON.parse(String(ev.target.result || '{}'));
-          state = { ...getDefaultState(), ...parsed };
-          saveState();
-          setViewMode(state.viewMode);
-          applyTheme();
-          applyPrivacy();
-          renderAll();
-          showPushToast('Backup restaurado', 'Seus dados foram carregados com sucesso.');
-        } catch (err) {
-          showPushToast('Erro no arquivo', 'Não foi possível ler esse JSON.');
+          viewMode: parsed.viewMode === 'desktop' ? 'desktop' : 'mobile',
+          activeTab: TAB_META[parsed.activeTab] ? parsed.activeTab : 'chat',
+          messages: Array.isArray(parsed.messages) && parsed.messages.length ? parsed.messages : def.messages,
+          debts: Array.isArray(parsed.debts) ? parsed.debts : [],
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+          goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+        notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
+        customNotification: {
+          title: parsed.customNotification?.title || def.customNotification.title,
+          body: parsed.customNotification?.body || def.customNotification.body
         }
       };
-      reader.readAsText(file);
-      event.target.value = '';
+    } catch (e) {
+      return getDefaultState();
+    }
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showBanner('Não foi possível salvar os dados localmente.');
+    }
+  }
+
+  function showBanner(message) {
+    const banner = document.getElementById('status-banner');
+    const textEl = document.getElementById('status-banner-text');
+    if (banner && textEl) {
+      textEl.textContent = message;
+      banner.classList.remove('hidden');
+    }
+  }
+
+  function hideBanner() {
+    const banner = document.getElementById('status-banner');
+    if (banner) {
+      banner.classList.add('hidden');
+    }
+  }
+
+  function applyTheme() {
+    const root = document.documentElement;
+    const iconEl = document.getElementById('icon-theme');
+    if (state.darkMode) {
+      root.classList.add('dark');
+      if (iconEl) iconEl.textContent = '☀️';
+    } else {
+      root.classList.remove('dark');
+      if (iconEl) iconEl.textContent = '🌙';
+    }
+  }
+
+  function toggleTheme() {
+    state.darkMode = !state.darkMode;
+    saveState();
+    applyTheme();
+    renderNavigation();
+  }
+
+  function applyPrivacyIcon() {
+    const iconEl = document.getElementById('icon-privacy');
+    if (iconEl) {
+      iconEl.textContent = state.hideValues ? '🙈' : '👁️';
+    }
+  }
+
+  function togglePrivacy() {
+    state.hideValues = !state.hideValues;
+    saveState();
+    applyPrivacyIcon();
+    renderAll();
+  }
+
+  function applyViewMode() {
+    const shell = document.getElementById('app-shell');
+    const desktopNav = document.getElementById('desktop-nav');
+    const mobileNav = document.getElementById('bottom-nav-mobile');
+    const btnMobile = document.getElementById('btn-mode-mobile');
+    const btnDesktop = document.getElementById('btn-mode-desktop');
+
+    if (!shell) return;
+
+    const isDesktop = state.viewMode === 'desktop';
+    shell.classList.toggle('view-desktop', isDesktop);
+    shell.classList.toggle('view-mobile', !isDesktop);
+
+    if (desktopNav) {
+      desktopNav.classList.toggle('hidden', !isDesktop);
+      desktopNav.classList.toggle('flex', isDesktop);
     }
 
-    function resetAllData() {
-      const prev = JSON.parse(JSON.stringify(state));
-      state = getDefaultState();
-      saveState();
-      setViewMode(state.viewMode);
-      applyTheme();
-      applyPrivacy();
-      renderAll();
-      showUndoToast('Dados resetados para os exemplos iniciais', () => {
-        state = prev;
-        saveState();
-        renderAll();
-      });
+    if (mobileNav) {
+      mobileNav.classList.toggle('hidden', isDesktop);
+      mobileNav.classList.toggle('grid', !isDesktop);
     }
 
-    function createBrandLogoSVGDataURL() {
-      const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-          <defs>
-            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#10b981"/>
-              <stop offset="100%" stop-color="#047857"/>
-            </linearGradient>
-          </defs>
-          <rect width="512" height="512" rx="120" fill="url(#bg)"/>
-          <rect x="104" y="148" width="304" height="228" rx="44" fill="#ffffff" fill-opacity="0.96"/>
-          <rect x="276" y="220" width="148" height="84" rx="28" fill="#059669"/>
-          <circle cx="318" cy="262" r="16" fill="#ffffff"/>
-          <circle cx="152" cy="116" r="24" fill="#a7f3d0"/>
-        </svg>
-      `.trim();
-      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    if (btnMobile) {
+      btnMobile.className = !isDesktop
+        ? 'px-2 py-1 rounded-lg bg-emerald-600 text-white transition cursor-pointer'
+        : 'px-2 py-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer';
     }
 
-    function createBrandLogoPNGDataURL(size = 512) {
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return createBrandLogoSVGDataURL();
+    if (btnDesktop) {
+      btnDesktop.className = isDesktop
+        ? 'px-2 py-1 rounded-lg bg-emerald-600 text-white transition cursor-pointer'
+        : 'px-2 py-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer';
+    }
+  }
 
-        const grad = ctx.createLinearGradient(0, 0, size, size);
-        grad.addColorStop(0, '#10b981');
-        grad.addColorStop(1, '#047857');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.roundRect(0, 0, size, size, Math.round(size * 0.23));
-        ctx.fill();
+  function setViewMode(mode) {
+    state.viewMode = mode === 'desktop' ? 'desktop' : 'mobile';
+    saveState();
+    applyViewMode();
+    renderNavigation();
+  }
 
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
-        ctx.beginPath();
-        ctx.roundRect(size * 0.20, size * 0.29, size * 0.60, size * 0.44, size * 0.08);
-        ctx.fill();
+  function toggleMoreMenu() {
+    const popover = document.getElementById('more-menu-popover');
+    if (popover) {
+      popover.classList.toggle('hidden');
+    }
+  }
 
-        ctx.fillStyle = '#059669';
-        ctx.beginPath();
-        ctx.roundRect(size * 0.54, size * 0.43, size * 0.29, size * 0.16, size * 0.05);
-        ctx.fill();
+  function selectTabFromMore(tabName) {
+    const popover = document.getElementById('more-menu-popover');
+    if (popover) popover.classList.add('hidden');
+    switchTab(tabName);
+  }
 
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(size * 0.62, size * 0.51, size * 0.032, 0, Math.PI * 2);
-        ctx.fill();
+  function switchTab(tabName) {
+    if (!TAB_META[tabName]) tabName = 'chat';
+    state.activeTab = tabName;
+    saveState();
 
-        return canvas.toDataURL('image/png');
-      } catch (e) {
-        return createBrandLogoSVGDataURL();
+    Object.keys(TAB_META).forEach((key) => {
+      const section = document.getElementById(`tab-${key}`);
+      if (section) {
+        section.classList.toggle('hidden', key !== tabName);
       }
-    }
-
-    function setupPWAManifest() {
-      try {
-        const svgUrl = createBrandLogoSVGDataURL();
-        const png192 = createBrandLogoPNGDataURL(192);
-        const png512 = createBrandLogoPNGDataURL(512);
-
-        const iconLink = document.getElementById('pwa-icon-link');
-        const appleIconLink = document.getElementById('pwa-apple-icon-link');
-        if (iconLink) iconLink.href = svgUrl;
-        if (appleIconLink) appleIconLink.href = png192;
-
-        const manifest = {
-          name: 'Meu Bolso — Compassa',
-          short_name: 'Meu Bolso',
-          start_url: './',
-          scope: './',
-          display: 'standalone',
-          orientation: 'portrait-primary',
-          background_color: '#0f172a',
-          theme_color: '#059669',
-          icons: [
-            { src: png192, sizes: '192x192', type: 'image/png', purpose: 'any' },
-            { src: png512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-          ]
-        };
-
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const link = document.getElementById('pwa-manifest-link');
-        if (link) {
-          if (link.href && link.href.startsWith('blob:')) URL.revokeObjectURL(link.href);
-          link.href = URL.createObjectURL(blob);
-        }
-      } catch (e) {}
-    }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
     });
 
-    function triggerInstallPWA() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
-      } else {
-        showPushToast(
-          'Instalar Meu Bolso',
-          'No navegador do celular, toque no menu (⋮ ou Compartilhar) e escolha "Adicionar à tela inicial".'
-        );
+    const subtitleEl = document.getElementById('header-subtitle');
+    if (subtitleEl) {
+      subtitleEl.textContent = TAB_META[tabName].subtitle;
+    }
+
+    renderNavigation();
+    if (tabName === 'chat') {
+      scrollChatToBottom();
+    }
+  }
+
+  function renderNavigation() {
+    const mobileButtons = document.querySelectorAll('.mobile-nav-btn');
+    mobileButtons.forEach((btn) => {
+      const tab = btn.getAttribute('data-tab');
+      const meta = TAB_META[tab];
+      if (!meta) return;
+      btn.textContent = meta.short;
+      const isActive = state.activeTab === tab;
+      btn.className = isActive
+        ? 'mobile-nav-btn w-full py-1.5 px-1 rounded-xl text-[11px] font-bold bg-emerald-600 text-white truncate transition cursor-pointer'
+        : 'mobile-nav-btn w-full py-1.5 px-1 rounded-xl text-[11px] font-semibold text-[var(--text-muted)] hover:bg-[var(--bg-muted)] truncate transition cursor-pointer';
+    });
+
+    const desktopButtons = document.querySelectorAll('.desktop-nav-btn');
+    desktopButtons.forEach((btn) => {
+      const tab = btn.getAttribute('data-tab');
+      const meta = TAB_META[tab];
+      if (!meta) return;
+      btn.textContent = meta.label;
+      const isActive = state.activeTab === tab;
+      btn.className = isActive
+        ? 'desktop-nav-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition cursor-pointer whitespace-nowrap'
+        : 'desktop-nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-[var(--text-muted)] hover:bg-[var(--bg-surface)] transition cursor-pointer whitespace-nowrap';
+    });
+  }
+
+  function scrollChatToBottom() {
+    const container = document.getElementById('chat-messages');
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
+  }
+
+  function appendMessage(sender, text) {
+    state.messages.push({
+      id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      sender,
+      text,
+      time: formatTimeNow()
+    });
+    saveState();
+    renderMessages();
+    scrollChatToBottom();
+  }
+
+  function renderMessages() {
+    const container = document.getElementById('chat-messages');
+    if (!container) return;
+
+    container.innerHTML = state.messages
+      .map((msg) => {
+        const isUser = msg.sender === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'} anim-enter">
+            <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm ${
+              isUser
+                ? 'bg-emerald-600 text-white rounded-br-sm'
+                : 'bg-[var(--bg-muted)] border border-[var(--border-soft)] text-[var(--text-main)] rounded-bl-sm'
+            }">
+              <p class="leading-relaxed break-words">${escapeHtml(msg.text)}</p>
+              <span class="block text-[10px] mt-1 opacity-75 ${isUser ? 'text-right' : 'text-left'}">${escapeHtml(msg.time || '')}</span>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function extractAmount(text) {
+    const match = String(text || '').match(/(\d+(?:[.,]\d{1,2})?)/);
+    if (!match) return null;
+    const normalized = parseFloat(match[1].replace(',', '.'));
+    return Number.isFinite(normalized) && normalized > 0 ? normalized : null;
+  }
+
+  function buildWeeklySummary() {
+    const now = Date.now();
+    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+    const recentExpenses = state.expenses.filter((exp) => now - (exp.createdAt || now) <= sevenDaysMs);
+    const sumExpenses = recentExpenses.reduce((acc, exp) => acc + (Number(exp.amount) || 0), 0);
+    const pendingReceivable = state.debts
+      .filter((d) => d.type === 'receivable' && !d.settled)
+      .reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
+
+    return `Resumo dos últimos 7 dias: você anotou ${recentExpenses.length} gasto(s) somando ${formatBRL(sumExpenses)}. No momento, você tem ${formatBRL(pendingReceivable)} a receber.`;
+  }
+
+  function buildWhoOwesMeReply() {
+    const openReceivables = state.debts.filter((d) => d.type === 'receivable' && !d.settled);
+    if (state.debts.length === 0) {
+      return 'Não há dívidas no momento.';
+    }
+    if (openReceivables.length === 0) {
+      return 'Ninguém está lhe devendo no momento.';
+    }
+    const itemsText = openReceivables
+      .map((d) => `${d.person} (${formatBRL(d.amount)}${d.desc && d.desc !== 'Sem descrição' ? ` — ${d.desc}` : ''})`)
+      .join(', ');
+    const total = openReceivables.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
+    return `Quem está te devendo no momento: ${itemsText}. Total a receber: ${formatBRL(total)}.`;
+  }
+
+  function buildWhoIOweReply() {
+    const openPayables = state.debts.filter((d) => d.type === 'payable' && !d.settled);
+    if (state.debts.length === 0) {
+      return 'Não há dívidas no momento.';
+    }
+    if (openPayables.length === 0) {
+      return 'Não há dívidas no momento.';
+    }
+    const itemsText = openPayables
+      .map((d) => `${d.person} (${formatBRL(d.amount)}${d.desc && d.desc !== 'Sem descrição' ? ` — ${d.desc}` : ''})`)
+      .join(', ');
+    const total = openPayables.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
+    return `Você deve no momento para: ${itemsText}. Total a pagar: ${formatBRL(total)}.`;
+  }
+
+  function processCompassaInput(rawInput) {
+    const text = rawInput.trim();
+    if (!text) return;
+
+    appendMessage('user', text);
+    const lower = text.toLowerCase();
+
+    if (lower.includes('semana') || lower.includes('resumo')) {
+      appendMessage('assistant', buildWeeklySummary());
+      return;
+    }
+
+    const asksWhoOwesMe =
+      lower.includes('quem me deve') ||
+      lower.includes('quem ta me devendo') ||
+      lower.includes('quem tá me devendo') ||
+      lower.includes('quem esta me devendo') ||
+      lower.includes('quem está me devendo') ||
+      lower.includes('me devendo') ||
+      lower.includes('a receber');
+
+    const asksWhoIOwe =
+      lower.includes('quem eu devo') ||
+      lower.includes('a quem eu devo') ||
+      lower.includes('a quem devo') ||
+      lower.includes('eu devo') ||
+      lower.includes('tenho que pagar') ||
+      lower.includes('a pagar');
+
+    if (asksWhoIOwe && !asksWhoOwesMe) {
+      appendMessage('assistant', buildWhoIOweReply());
+      return;
+    }
+
+    if (asksWhoOwesMe) {
+      appendMessage('assistant', buildWhoOwesMeReply());
+      return;
+    }
+
+    if (lower.includes('dívida') || lower.includes('divida') || lower.includes('dívidas') || lower.includes('dividas')) {
+      if (state.debts.length === 0) {
+        appendMessage('assistant', 'Não há dívidas no momento.');
+        return;
+      }
+      const owesMeMsg = buildWhoOwesMeReply();
+      const iOweMsg = buildWhoIOweReply();
+      appendMessage('assistant', `${owesMeMsg} ${iOweMsg}`);
+      return;
+    }
+
+    const amount = extractAmount(lower);
+    if (amount && (lower.includes('devendo') || lower.includes('deve'))) {
+      const personMatch = text.match(/^([a-zA-ZÀ-ÿ]+)/);
+      const person = personMatch ? personMatch[1] : 'Contato';
+      const isPayable = lower.startsWith('eu devo') || lower.includes('estou devendo');
+      state.debts.unshift({
+        id: `debt-${Date.now()}`,
+        person,
+        amount,
+        type: isPayable ? 'payable' : 'receivable',
+        desc: text,
+        settled: false,
+        createdAt: Date.now()
+      });
+      saveState();
+      renderAll();
+      appendMessage(
+        'assistant',
+        isPayable
+          ? `Anotei que você deve ${formatBRL(amount)} para ${person}.`
+          : `Anotei que ${person} está te devendo ${formatBRL(amount)}.`
+      );
+      return;
+    }
+
+    if (amount) {
+      state.expenses.unshift({
+        id: `exp-${Date.now()}`,
+        desc: text,
+        amount,
+        createdAt: Date.now()
+      });
+      saveState();
+      renderAll();
+      appendMessage('assistant', `Registrei o gasto de ${formatBRL(amount)} (${text}).`);
+      return;
+    }
+
+    appendMessage('assistant', 'Entendi! Você pode me pedir para ver quem te deve, a quem você deve, resumir sua semana ou registrar um gasto/dívida com valor.');
+  }
+
+  function handleChatSubmit(e) {
+    e.preventDefault();
+    const input = document.getElementById('chat-input');
+    if (!input) return;
+    const value = input.value;
+    input.value = '';
+    processCompassaInput(value);
+  }
+
+  function sendQuickPrompt(promptText) {
+    processCompassaInput(promptText);
+  }
+
+  let recognitionInstance = null;
+  function toggleVoiceInput() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      showBanner('Reconhecimento de voz não disponível neste navegador.');
+      return;
+    }
+
+    if (recognitionInstance) {
+      try {
+        recognitionInstance.stop();
+      } catch (e) {}
+      recognitionInstance = null;
+      const icon = document.getElementById('voice-icon');
+      if (icon) icon.textContent = '🎤';
+      return;
+    }
+
+    try {
+      const rec = new SpeechRecognition();
+      rec.lang = 'pt-BR';
+      rec.interimResults = false;
+      recognitionInstance = rec;
+      const icon = document.getElementById('voice-icon');
+      if (icon) icon.textContent = '⏹️';
+
+      rec.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript || '';
+        if (transcript) {
+          processCompassaInput(transcript);
+        }
+      };
+
+      rec.onerror = () => {
+        showBanner('Não foi possível capturar o áudio.');
+      };
+
+      rec.onend = () => {
+        recognitionInstance = null;
+        if (icon) icon.textContent = '🎤';
+      };
+
+      rec.start();
+    } catch (e) {
+      recognitionInstance = null;
+      showBanner('Erro ao iniciar o microfone.');
+    }
+  }
+
+  function setDebtFilter(filter) {
+    state.debtFilter = filter;
+    saveState();
+    renderDebts();
+  }
+
+  function handleAddDebt(e) {
+    e.preventDefault();
+    const personEl = document.getElementById('debt-person');
+    const amountEl = document.getElementById('debt-amount');
+    const typeEl = document.getElementById('debt-type');
+    const descEl = document.getElementById('debt-desc');
+
+    const person = (personEl?.value || '').trim();
+    const amount = parseFloat(amountEl?.value || '0');
+    const type = typeEl?.value === 'payable' ? 'payable' : 'receivable';
+    const desc = (descEl?.value || '').trim() || 'Sem descrição';
+
+    if (!person || !Number.isFinite(amount) || amount <= 0) return;
+
+    state.debts.unshift({
+      id: `debt-${Date.now()}`,
+      person,
+      amount,
+      type,
+      desc,
+      settled: false,
+      createdAt: Date.now()
+    });
+
+    if (personEl) personEl.value = '';
+    if (amountEl) amountEl.value = '';
+    if (descEl) descEl.value = '';
+
+    saveState();
+    renderAll();
+    showBanner('Registro de dívida salvo.');
+  }
+
+  function toggleDebtSettled(id) {
+    const item = state.debts.find((d) => d.id === id);
+    if (!item) return;
+    item.settled = !item.settled;
+    saveState();
+    renderAll();
+  }
+
+  function removeDebt(id) {
+    state.debts = state.debts.filter((d) => d.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function renderDebts() {
+    const list = document.getElementById('debts-list');
+    const filter = state.debtFilter || 'all';
+
+    ['all', 'receivable', 'payable'].forEach((key) => {
+      const btn = document.getElementById(`filter-debt-${key}`);
+      if (!btn) return;
+      btn.className =
+        filter === key
+          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-muted)] border border-[var(--border-soft)] cursor-pointer';
+    });
+
+    if (!list) return;
+
+    const filtered = state.debts.filter((d) => {
+      if (filter === 'all') return true;
+      return d.type === filter;
+    });
+
+    if (!filtered.length) {
+      list.innerHTML = '<div class="p-4 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] text-xs text-[var(--text-muted)] text-center">Não há dívidas no momento.</div>';
+      return;
+    }
+
+    list.innerHTML = filtered
+      .map((d) => {
+        const isReceivable = d.type === 'receivable';
+        return `
+          <div class="p-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  isReceivable
+                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                    : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                }">${isReceivable ? 'A receber' : 'A pagar'}</span>
+                <strong class="text-xs sm:text-sm truncate ${d.settled ? 'line-through opacity-60' : ''}">${escapeHtml(d.person)}</strong>
+              </div>
+              <p class="text-xs text-[var(--text-muted)] truncate mt-0.5">${escapeHtml(d.desc || '')}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-xs sm:text-sm font-bold ${d.settled ? 'line-through opacity-60' : ''}">${formatBRL(d.amount)}</span>
+              <button type="button" onclick="toggleDebtSettled('${d.id}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold border border-[var(--border-soft)] bg-[var(--bg-surface)] cursor-pointer">
+                ${d.settled ? 'Reabrir' : 'Quitar'}
+              </button>
+              <button type="button" onclick="removeDebt('${d.id}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-500/10 cursor-pointer">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  function handleAddExpense(e) {
+    e.preventDefault();
+    const descEl = document.getElementById('expense-desc');
+    const amountEl = document.getElementById('expense-amount');
+
+    const desc = (descEl?.value || '').trim();
+    const amount = parseFloat(amountEl?.value || '0');
+    if (!desc || !Number.isFinite(amount) || amount <= 0) return;
+
+    state.expenses.unshift({
+      id: `exp-${Date.now()}`,
+      desc,
+      amount,
+      createdAt: Date.now()
+    });
+
+    if (descEl) descEl.value = '';
+    if (amountEl) amountEl.value = '';
+
+    saveState();
+    renderAll();
+    showBanner('Gasto adicionado.');
+  }
+
+  function removeExpense(id) {
+    state.expenses = state.expenses.filter((exp) => exp.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function renderExpenses() {
+    const list = document.getElementById('expenses-list');
+    const budgetLabel = document.getElementById('budget-label');
+    const budgetBar = document.getElementById('budget-bar');
+
+    const totalExpenses = state.expenses.reduce((acc, exp) => acc + (Number(exp.amount) || 0), 0);
+    const budget = Number(state.monthlyBudget) || 1200;
+    const pct = Math.min(100, Math.max(0, (totalExpenses / budget) * 100));
+
+    if (budgetLabel) {
+      budgetLabel.textContent = `${formatBRL(totalExpenses)} / ${formatBRL(budget)}`;
+    }
+    if (budgetBar) {
+      budgetBar.style.width = `${pct}%`;
+      budgetBar.className =
+        pct > 90
+          ? 'h-full bg-rose-500 transition-all duration-300'
+          : pct > 70
+          ? 'h-full bg-amber-500 transition-all duration-300'
+          : 'h-full bg-emerald-500 transition-all duration-300';
+    }
+
+    if (!list) return;
+
+    if (!state.expenses.length) {
+      list.innerHTML = '<div class="p-4 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] text-xs text-[var(--text-muted)] text-center">Nenhum gasto registrado ainda.</div>';
+      return;
+    }
+
+    list.innerHTML = state.expenses
+      .map(
+        (exp) => `
+          <div class="p-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <strong class="text-xs sm:text-sm truncate block">${escapeHtml(exp.desc)}</strong>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs sm:text-sm font-bold text-rose-600 dark:text-rose-400">${formatBRL(exp.amount)}</span>
+              <button type="button" onclick="removeExpense('${exp.id}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-500/10 cursor-pointer">✕</button>
+            </div>
+          </div>
+        `
+      )
+      .join('');
+  }
+
+  function handleAddGoal(e) {
+    e.preventDefault();
+    const nameEl = document.getElementById('goal-name');
+    const targetEl = document.getElementById('goal-target');
+
+    const name = (nameEl?.value || '').trim();
+    const target = parseFloat(targetEl?.value || '0');
+    if (!name || !Number.isFinite(target) || target <= 0) return;
+
+    state.goals.unshift({
+      id: `goal-${Date.now()}`,
+      name,
+      target,
+      saved: 0
+    });
+
+    if (nameEl) nameEl.value = '';
+    if (targetEl) targetEl.value = '';
+
+    saveState();
+    renderGoals();
+    showBanner('Meta criada.');
+  }
+
+  function addGoalAmount(id, amountToAdd) {
+    const goal = state.goals.find((g) => g.id === id);
+    if (!goal) return;
+    const val = Number(amountToAdd);
+    if (!Number.isFinite(val) || val <= 0) return;
+    goal.saved = (Number(goal.saved) || 0) + val;
+    saveState();
+    renderGoals();
+  }
+
+  function addCustomGoalAmount(id) {
+    const input = document.getElementById(`goal-custom-input-${id}`);
+    const val = parseFloat(input?.value || '0');
+    if (!Number.isFinite(val) || val <= 0) {
+      showBanner('Digite um valor maior que zero para adicionar na meta.');
+      return;
+    }
+    if (input) input.value = '';
+    addGoalAmount(id, val);
+  }
+
+  function removeGoal(id) {
+    state.goals = state.goals.filter((g) => g.id !== id);
+    saveState();
+    renderGoals();
+  }
+
+  function renderGoals() {
+    const list = document.getElementById('goals-list');
+    if (!list) return;
+
+    if (!state.goals.length) {
+      list.innerHTML = '<div class="p-4 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] text-xs text-[var(--text-muted)] text-center">Nenhuma meta criada ainda.</div>';
+      return;
+    }
+
+    list.innerHTML = state.goals
+      .map((g) => {
+        const saved = Number(g.saved) || 0;
+        const target = Math.max(1, Number(g.target) || 1);
+        const pct = Math.min(100, Math.round((saved / target) * 100));
+
+        return `
+          <div class="p-3.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <strong class="text-sm truncate">${escapeHtml(g.name)}</strong>
+              <button type="button" onclick="removeGoal('${g.id}')" class="text-xs text-rose-600 hover:underline cursor-pointer">Excluir</button>
+            </div>
+            <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
+              <span>${formatBRL(saved)} de ${formatBRL(target)}</span>
+              <span class="font-bold text-emerald-600 dark:text-emerald-400">${pct}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <button type="button" onclick="addGoalAmount('${g.id}', 50)" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer">+ R$ 50</button>
+              <input id="goal-custom-input-${g.id}" type="number" step="0.01" min="0.01" placeholder="Outro valor" class="flex-1 min-w-[100px] px-2.5 py-1.5 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-xs" />
+              <button type="button" onclick="addCustomGoalAmount('${g.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border-soft)] bg-[var(--bg-surface)] cursor-pointer">+ Valor</button>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  async function triggerTestDeviceNotification() {
+    const title = state.customNotification?.title || 'Meu Bolso — Lembrete';
+    const body = state.customNotification?.body || 'Seu assistente Compassa está pronto para anotar gastos e cobranças.';
+    await dispatchDeviceNotification(title, body);
+  }
+
+  function saveCustomNotificationTemplate() {
+    const titleEl = document.getElementById('notif-custom-title');
+    const bodyEl = document.getElementById('notif-custom-body');
+    const title = (titleEl?.value || '').trim() || 'Meu Bolso — Lembrete';
+    const body = (bodyEl?.value || '').trim() || 'Seu assistente Compassa está pronto para anotar gastos e cobranças.';
+
+    state.customNotification = { title, body };
+    saveState();
+    renderNotifications();
+    showBanner('Modelo de notificação salvo.');
+  }
+
+  async function handleSaveAndSendCustomNotification(e) {
+    e.preventDefault();
+    const titleEl = document.getElementById('notif-custom-title');
+    const bodyEl = document.getElementById('notif-custom-body');
+    const title = (titleEl?.value || '').trim() || 'Meu Bolso — Lembrete';
+    const body = (bodyEl?.value || '').trim() || 'Seu assistente Compassa está pronto para anotar gastos e cobranças.';
+
+    state.customNotification = { title, body };
+    saveState();
+    await dispatchDeviceNotification(title, body);
+  }
+
+  async function dispatchDeviceNotification(title, body) {
+    state.notifications.unshift({
+      id: `n-${Date.now()}`,
+      title,
+      body,
+      time: formatTimeNow()
+    });
+    saveState();
+    renderNotifications();
+
+    if (!('Notification' in window)) {
+      showBanner('Notificações do sistema não suportadas neste navegador.');
+      return;
+    }
+
+    let permission = Notification.permission;
+    if (permission === 'default') {
+      try {
+        permission = await Notification.requestPermission();
+      } catch (err) {
+        permission = 'denied';
       }
     }
 
-    // ============ MODAL ============
-    function openModal(title, bodyHtml) {
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-body').innerHTML = bodyHtml;
-      const backdrop = document.getElementById('modal-backdrop');
-      const card = document.getElementById('modal-card');
-      backdrop.classList.remove('hidden');
-      backdrop.classList.add('flex');
-      if (card) {
-        card.classList.remove('modal-animate');
-        void card.offsetWidth;
-        card.classList.add('modal-animate');
+    if (permission === 'granted') {
+      try {
+        new Notification(title, { body });
+        showBanner('Notificação enviada para o celular.');
+      } catch (err) {
+        showBanner('Permissão ativa, mas o navegador bloqueou o disparo direto.');
       }
-    }
-
-    function closeModal() {
-      const backdrop = document.getElementById('modal-backdrop');
-      backdrop.classList.add('hidden');
-      backdrop.classList.remove('flex');
-    }
-
-    // ============ RENDER GERAL & INICIALIZAÇÃO ============
-    function renderSidebarSummary() {
-      const el = document.getElementById('sidebar-summary');
-      if (!el) return;
-      const m = getMetrics();
-      el.innerHTML = `
-        <p class="font-bold text-emerald-800 dark:text-emerald-300">Resumo rápido</p>
-        <div class="flex justify-between"><span>Me devem:</span><strong>${formatBRL(m.totalReceber)}</strong></div>
-        <div class="flex justify-between"><span>Eu devo:</span><strong>${formatBRL(m.totalPagar)}</strong></div>
-        <div class="flex justify-between"><span>Gastos:</span><strong>${formatBRL(m.totalExpenses)}</strong></div>
-      `;
-    }
-
-    function renderAll() {
-      renderNavButtons();
-      renderSidebarSummary();
-      renderChat();
-      renderDebts();
-      renderExpenses();
-      renderGoals();
-      renderNotifications();
-      renderSettings();
-    }
-
-    function initApp() {
-      state = loadState();
-      setupPWAManifest();
-      applyTheme();
-      applyPrivacy();
-      setViewMode(state.viewMode);
-      switchTab(activeTab);
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initApp);
     } else {
-      initApp();
+      showBanner('Permissão de notificação negada ou bloqueada no celular.');
     }
-  </script>
+  }
+
+  function renderNotifications() {
+    const list = document.getElementById('notifications-list');
+    const titleInput = document.getElementById('notif-custom-title');
+    const bodyInput = document.getElementById('notif-custom-body');
+
+    if (titleInput && document.activeElement !== titleInput) {
+      titleInput.value = state.customNotification?.title || '';
+    }
+    if (bodyInput && document.activeElement !== bodyInput) {
+      bodyInput.value = state.customNotification?.body || '';
+    }
+
+    if (!list) return;
+
+    if (!state.notifications.length) {
+      list.innerHTML = '<div class="p-4 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] text-xs text-[var(--text-muted)] text-center">Nenhum alerta disparado ainda.</div>';
+      return;
+    }
+
+    list.innerHTML = state.notifications
+      .map(
+        (n) => `
+          <div class="p-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-muted)] space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <strong class="text-xs sm:text-sm truncate">${escapeHtml(n.title)}</strong>
+              <span class="text-[10px] text-[var(--text-muted)] shrink-0">${escapeHtml(n.time || '')}</span>
+            </div>
+            <p class="text-xs text-[var(--text-muted)]">${escapeHtml(n.body)}</p>
+          </div>
+        `
+      )
+      .join('');
+  }
+
+  function savePixKey() {
+    const input = document.getElementById('pix-input');
+    state.pixKey = (input?.value || '').trim();
+    saveState();
+    showBanner(state.pixKey ? 'Chave Pix salva.' : 'Chave Pix limpa.');
+  }
+
+  function copyPixKey() {
+    const input = document.getElementById('pix-input');
+    const val = ((input?.value || '') || state.pixKey || '').trim();
+    if (!val) {
+      showBanner('Nenhuma chave Pix cadastrada para copiar.');
+      return;
+    }
+    state.pixKey = val;
+    saveState();
+
+    const temp = document.createElement('textarea');
+    temp.value = val;
+    document.body.appendChild(temp);
+    temp.select();
+    try {
+      document.execCommand('copy');
+      showBanner('Chave Pix copiada.');
+    } catch (e) {
+      showBanner('Não foi possível copiar a chave Pix.');
+    }
+    document.body.removeChild(temp);
+  }
+
+  function saveMonthlyBudget() {
+    const input = document.getElementById('budget-input');
+    const val = parseFloat(input?.value || '0');
+    if (!Number.isFinite(val) || val < 50) {
+      showBanner('Informe um limite mensal de pelo menos R$ 50.');
+      return;
+    }
+    state.monthlyBudget = val;
+    saveState();
+    renderExpenses();
+    showBanner('Limite mensal atualizado.');
+  }
+
+  function renderSettings() {
+    const pixInput = document.getElementById('pix-input');
+    const budgetInput = document.getElementById('budget-input');
+    if (pixInput && document.activeElement !== pixInput) {
+      pixInput.value = state.pixKey || '';
+    }
+    if (budgetInput && document.activeElement !== budgetInput) {
+      budgetInput.value = state.monthlyBudget || 1200;
+    }
+  }
+
+  function renderSummaryCards() {
+    const expEl = document.getElementById('chat-summary-expenses');
+    const recEl = document.getElementById('chat-summary-receivable');
+
+    const totalExpenses = state.expenses.reduce((acc, exp) => acc + (Number(exp.amount) || 0), 0);
+    const totalReceivable = state.debts
+      .filter((d) => d.type === 'receivable' && !d.settled)
+      .reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
+
+    if (expEl) expEl.textContent = formatBRL(totalExpenses);
+    if (recEl) recEl.textContent = formatBRL(totalReceivable);
+  }
+
+  function renderAll() {
+    applyPrivacyIcon();
+    renderSummaryCards();
+    renderMessages();
+    renderDebts();
+    renderExpenses();
+    renderGoals();
+    renderNotifications();
+    renderSettings();
+  }
+
+  window.setViewMode = setViewMode;
+  window.switchTab = switchTab;
+  window.toggleTheme = toggleTheme;
+  window.togglePrivacy = togglePrivacy;
+  window.toggleMoreMenu = toggleMoreMenu;
+  window.selectTabFromMore = selectTabFromMore;
+  window.handleAddDebt = handleAddDebt;
+  window.toggleDebtSettled = toggleDebtSettled;
+  window.removeDebt = removeDebt;
+  window.handleAddExpense = handleAddExpense;
+  window.removeExpense = removeExpense;
+  window.handleAddGoal = handleAddGoal;
+  window.addGoalAmount = addGoalAmount;
+  window.addCustomGoalAmount = addCustomGoalAmount;
+  window.removeGoal = removeGoal;
+  window.triggerTestDeviceNotification = triggerTestDeviceNotification;
+  window.saveCustomNotificationTemplate = saveCustomNotificationTemplate;
+  window.handleSaveAndSendCustomNotification = handleSaveAndSendCustomNotification;
+  window.savePixKey = savePixKey;
+  window.copyPixKey = copyPixKey;
+  window.saveMonthlyBudget = saveMonthlyBudget;
+  window.setDebtFilter = setDebtFilter;
+  window.sendQuickPrompt = sendQuickPrompt;
+  window.handleChatSubmit = handleChatSubmit;
+  window.toggleVoiceInput = toggleVoiceInput;
+  window.hideBanner = hideBanner;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    applyTheme();
+    applyViewMode();
+    switchTab(state.activeTab);
+    renderAll();
+  });
+</script>
 </body>
 </html>
