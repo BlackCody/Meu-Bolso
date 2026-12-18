@@ -266,7 +266,7 @@
     <div id="more-menu-popover" class="hidden absolute right-3 top-14 z-40 w-60 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-2 animate-toast-in">
       <p class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Navegação rápida</p>
       <button type="button" onclick="selectTabFromMore('chat')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
-        <span>🤖 Compassa</span>
+        <span>🧭 Compassa</span>
         <span class="text-[10px] text-emerald-600 dark:text-emerald-400">Assistente</span>
       </button>
       <button type="button" onclick="selectTabFromMore('debts')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
@@ -300,8 +300,37 @@
       <!-- Resumo superior compacto -->
       <section id="summary-strip" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3">
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-2.5 col-span-2 sm:col-span-1">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Saldo manual</p>
+          <div class="flex items-center justify-between gap-1">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Saldo manual</p>
+            <button
+              type="button"
+              onclick="toggleQuickBalanceEditor()"
+              class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-cyan-50 dark:bg-cyan-950/70 text-cyan-700 dark:text-cyan-300 hover:opacity-85 transition"
+            >
+              Editar
+            </button>
+          </div>
           <p id="stat-balance" class="text-sm font-extrabold text-cyan-600 dark:text-cyan-400 mt-0.5">R$ 0,00</p>
+          <div id="quick-balance-editor" class="hidden mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+            <input
+              id="quick-balance-input"
+              type="number"
+              step="0.01"
+              placeholder="Novo saldo (R$)"
+              class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1 text-xs"
+            />
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="applyQuickBalance()" class="flex-1 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white text-[10px] font-bold py-1 transition">
+                Salvar
+              </button>
+              <button type="button" onclick="adjustManualBalance(50)" class="rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold px-1.5 py-1">
+                +50
+              </button>
+              <button type="button" onclick="adjustManualBalance(-50)" class="rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-[10px] font-bold px-1.5 py-1">
+                -50
+              </button>
+            </div>
+          </div>
         </div>
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-2.5">
           <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Quem me deve</p>
@@ -1131,22 +1160,6 @@
         };
       }
 
-      if (q.includes('resumo') || q.includes('semanal') || q.includes('orçamento') || q.includes('orcamento') || q.includes('gasto') || q.includes('saldo')) {
-        const expTotal = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-        const budget = Number(state.monthlyBudget || 2500);
-        const remaining = budget - expTotal;
-        const bal = Number(state.manualBalance || 0);
-        return {
-          kind: 'card',
-          badge: '🧭 Resumo do Compassa',
-          accent: 'indigo',
-          headline: `Saldo manual: ${formatBRL(bal)} • Gastos: ${formatBRL(expTotal)}`,
-          detail: remaining >= 0
-            ? `✨ Ainda restam ${formatBRL(remaining)} dentro do seu limite mensal de ${formatBRL(budget)}.`
-            : `⚡ Você ultrapassou o limite mensal de ${formatBRL(budget)} em ${formatBRL(Math.abs(remaining))}.`
-        };
-      }
-
       if (q.includes('a quem eu devo') || q.includes('eu devo') || q.includes('pagar') || q.includes('dívida') || q.includes('divida')) {
         if (allOpenDebts.length === 0) {
           return {
@@ -1185,18 +1198,19 @@
         };
       }
 
-      if (q.includes('resumo') || q.includes('semanal') || q.includes('orçamento') || q.includes('orcamento') || q.includes('gasto')) {
+      if (q.includes('resumo') || q.includes('semanal') || q.includes('orçamento') || q.includes('orcamento') || q.includes('gasto') || q.includes('saldo')) {
         const expTotal = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
         const budget = Number(state.monthlyBudget || 2500);
         const remaining = budget - expTotal;
+        const bal = Number(state.manualBalance || 0);
         return {
           kind: 'card',
           badge: '🧭 Resumo do Compassa',
           accent: 'indigo',
-          headline: `Gastos atuais: ${formatBRL(expTotal)} de ${formatBRL(budget)}`,
+          headline: `Saldo manual: ${formatBRL(bal)} • Gastos: ${formatBRL(expTotal)}`,
           detail: remaining >= 0
-            ? `✨ Ainda restam ${formatBRL(remaining)} dentro do seu limite mensal.`
-            : `⚡ Você ultrapassou o limite mensal em ${formatBRL(Math.abs(remaining))}.`
+            ? `✨ Ainda restam ${formatBRL(remaining)} dentro do seu limite mensal de ${formatBRL(budget)}.`
+            : `⚡ Você ultrapassou o limite mensal de ${formatBRL(budget)} em ${formatBRL(Math.abs(remaining))}.`
         };
       }
 
@@ -1926,7 +1940,9 @@
         try { navigator.vibrate([90, 50, 90]); } catch (e) {}
       }
 
-      showToast(cfg.title, cfg.body, cfg.style);
+      if (cfg.channel !== 'device') {
+        showToast(cfg.title, cfg.body, cfg.style);
+      }
 
       if (cfg.channel !== 'inapp' && 'Notification' in window && Notification.permission === 'granted') {
         try {
@@ -1935,8 +1951,12 @@
             silent: !cfg.sound
           });
         } catch (err) {
-          // Mantém o alerta visual do app caso o navegador bloqueie notificação externa
+          if (cfg.channel === 'device') {
+            showToast(cfg.title, cfg.body, cfg.style);
+          }
         }
+      } else if (cfg.channel === 'device') {
+        showToast(cfg.title, cfg.body, cfg.style);
       }
 
       state.notificationsLog.unshift({
@@ -1976,7 +1996,7 @@
       if (bodyEl && document.activeElement !== bodyEl) bodyEl.value = cfg.body || '';
       if (styleEl && document.activeElement !== styleEl) styleEl.value = cfg.style || 'emerald';
       if (freqEl && document.activeElement !== freqEl) freqEl.value = cfg.frequency || 'Imediata / Manual';
-      if (channelEl && document.activeElement !== channelEl) channelEl.value = cfg.channel || 'both';
+      if (channelEl && document.activeElement !== channelEl) channelEl.value = cfg.channel || 'inapp';
       if (soundEl) soundEl.checked = Boolean(cfg.sound);
       if (vibEl) vibEl.checked = Boolean(cfg.vibrate);
 
@@ -2009,9 +2029,38 @@
       const pixInput = document.getElementById('pix-key-input');
       const budgetInput = document.getElementById('monthly-budget-input');
       const balanceInput = document.getElementById('manual-balance-input');
+      const quickBalanceInput = document.getElementById('quick-balance-input');
       if (pixInput && document.activeElement !== pixInput) pixInput.value = state.pixKey || '';
       if (budgetInput && document.activeElement !== budgetInput) budgetInput.value = state.monthlyBudget || 2500;
       if (balanceInput && document.activeElement !== balanceInput) balanceInput.value = state.manualBalance ?? 0;
+      if (quickBalanceInput && document.activeElement !== quickBalanceInput) quickBalanceInput.value = state.manualBalance ?? 0;
+    }
+
+    function toggleQuickBalanceEditor() {
+      const box = document.getElementById('quick-balance-editor');
+      const input = document.getElementById('quick-balance-input');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden') && input) {
+        input.value = state.manualBalance ?? 0;
+        input.focus();
+      }
+    }
+
+    function applyQuickBalance() {
+      const input = document.getElementById('quick-balance-input');
+      if (!input) return;
+      const val = parseFloat(input.value);
+      if (isNaN(val)) {
+        showToast('Saldo inválido', 'Digite um valor numérico para o saldo.', 'amber');
+        return;
+      }
+      state.manualBalance = val;
+      const box = document.getElementById('quick-balance-editor');
+      if (box) box.classList.add('hidden');
+      renderAll();
+      saveState();
+      showToast('Saldo atualizado', `Saldo manual definido em ${formatBRL(val)}.`, 'emerald');
     }
 
     function saveManualBalance(event) {
