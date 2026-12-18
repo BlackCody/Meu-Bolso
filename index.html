@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#059669" />
   <title>Meu Bolso — Controle Financeiro &amp; Compassa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -255,6 +256,7 @@
         <button type="button" data-tab-btn="debts" onclick="switchTab('debts')" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Dívidas</button>
         <button type="button" data-tab-btn="expenses" onclick="switchTab('expenses')" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Gastos</button>
         <button type="button" data-tab-btn="goals" onclick="switchTab('goals')" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Metas</button>
+        <button type="button" data-tab-btn="charts" onclick="switchTab('charts')" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Gráficos</button>
         <button type="button" data-tab-btn="alerts" onclick="switchTab('alerts')" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Alertas</button>
         <button type="button" data-tab-btn="data" onclick="switchTab('data')" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Dados</button>
       </nav>
@@ -279,20 +281,28 @@
         <span>🎯 Metas</span>
         <span class="text-[10px] text-slate-400">Cofrinhos</span>
       </button>
+      <button type="button" onclick="selectTabFromMore('charts')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
+        <span>📊 Gráficos</span>
+        <span class="text-[10px] text-indigo-500">Visão visual</span>
+      </button>
       <button type="button" onclick="selectTabFromMore('alerts')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
         <span>🔔 Alertas &amp; Notificações</span>
         <span class="text-[10px] text-amber-500">Modificada</span>
       </button>
       <button type="button" onclick="selectTabFromMore('data')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
         <span>⚙️ Dados &amp; Pix</span>
-        <span class="text-[10px] text-slate-400">Backup</span>
+        <span class="text-[10px] text-slate-400">Backup &amp; App</span>
       </button>
     </div>
 
     <!-- Área de conteúdo principal (apenas uma aba visível por vez) -->
     <main id="main-content" class="bg-slate-50/70 dark:bg-slate-950/60">
       <!-- Resumo superior compacto -->
-      <section id="summary-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+      <section id="summary-strip" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-2.5 col-span-2 sm:col-span-1">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Saldo manual</p>
+          <p id="stat-balance" class="text-sm font-extrabold text-cyan-600 dark:text-cyan-400 mt-0.5">R$ 0,00</p>
+        </div>
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-2.5">
           <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Quem me deve</p>
           <p id="stat-receivable" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">R$ 0,00</p>
@@ -459,20 +469,72 @@
         <div id="goals-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </section>
 
-      <!-- ABA 5: ALERTAS & SISTEMA DE NOTIFICAÇÃO MODIFICADA -->
+      <!-- ABA 5: GRÁFICOS -->
+      <section id="tab-charts" data-tab-panel="charts" class="tab-panel hidden animate-tab-enter space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold">Contexto geral (Gráfico redondo)</h2>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Saldo manual, a receber, gastos, dívidas e metas.</p>
+              </div>
+              <span class="text-xs font-extrabold text-cyan-600 dark:text-cyan-400">Rosca</span>
+            </div>
+            <div id="chart-overview-donut" class="pt-1"></div>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold">Curva geral do bolso (Gráfico em onda)</h2>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Movimento suave entre saldo, recebíveis, gastos, metas e dívidas.</p>
+              </div>
+              <span class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">Onda</span>
+            </div>
+            <div id="chart-overview-wave" class="pt-1"></div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">Gastos por categoria</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Distribuição proporcional do que você gastou.</p>
+            </div>
+            <span id="chart-expenses-total" class="text-xs font-extrabold text-amber-600 dark:text-amber-400">R$ 0,00</span>
+          </div>
+          <div id="chart-expenses-categories" class="space-y-2.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-2.5">
+            <h2 class="text-sm font-bold">Balanço de dívidas em aberto</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Comparativo entre quem te deve e o que você deve.</p>
+            <div id="chart-debts-bars" class="space-y-2.5 pt-1"></div>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-2.5">
+            <h2 class="text-sm font-bold">Progresso das metas</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Percentual concluído em cada objetivo.</p>
+            <div id="chart-goals-bars" class="space-y-2.5 pt-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 6: ALERTAS & SISTEMA DE NOTIFICAÇÃO MODIFICADA -->
       <section id="tab-alerts" data-tab-panel="alerts" class="tab-panel hidden animate-tab-enter space-y-3">
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-bold">Sistema de Notificação Modificada</h2>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Personalize título, mensagem, estilo visual, frequência, som e modo de entrega.</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Alerta visual personalizado no app sem aviso genérico estranho do navegador.</p>
             </div>
             <button
               type="button"
               onclick="requestDeviceNotificationPermission()"
               class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
             >
-              Ativar permissão do celular
+              Testar permissão do sistema
             </button>
           </div>
 
@@ -505,9 +567,9 @@
             <div>
               <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Canal de entrega</label>
               <select id="notif-custom-channel" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm">
-                <option value="both">Alerta no App + Notificação do Navegador</option>
-                <option value="inapp">Apenas Alerta Bonito no App (sem aviso genérico)</option>
-                <option value="device">Prioridade Notificação do Dispositivo</option>
+                <option value="inapp">Alerta Modificado no App (Recomendado)</option>
+                <option value="both">Alerta no App + Tentar Notificação do Navegador</option>
+                <option value="device">Apenas Tentar Notificação do Navegador</option>
               </select>
             </div>
 
@@ -546,8 +608,29 @@
         </div>
       </section>
 
-      <!-- ABA 6: DADOS & PIX -->
+      <!-- ABA 7: DADOS, PIX & INSTALAR APLICATIVO -->
       <section id="tab-data" data-tab-panel="data" class="tab-panel hidden animate-tab-enter space-y-3">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">Instalar Meu Bolso como Aplicativo</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Adicione à tela inicial do celular ou computador para abrir como app.</p>
+            </div>
+            <button
+              id="btn-install-app"
+              type="button"
+              onclick="triggerInstallApp()"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+            >
+              📲 Instalar aplicativo
+            </button>
+          </div>
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 p-2.5 text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
+            <p><strong>Chrome / Android:</strong> toque no botão acima ou no menu <strong>⋮</strong> do Chrome e escolha <strong>"Instalar aplicativo"</strong> / <strong>"Adicionar à tela inicial"</strong>.</p>
+            <p><strong>Safari / iPhone:</strong> toque em <strong>Compartilhar</strong> e depois em <strong>"Adicionar à Tela de Início"</strong>.</p>
+          </div>
+        </div>
+
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-3">
           <h2 class="text-sm font-bold">Chave Pix &amp; Limite Mensal</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -559,6 +642,16 @@
             <form onsubmit="saveMonthlyBudget(event)" class="flex gap-2">
               <input id="monthly-budget-input" type="number" step="0.01" min="1" placeholder="Limite mensal de gastos (R$)" class="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm" />
               <button type="submit" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0">Atualizar</button>
+            </form>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Saldo manual (sem Open Finance)</label>
+            <form onsubmit="saveManualBalance(event)" class="flex flex-wrap gap-2">
+              <input id="manual-balance-input" type="number" step="0.01" placeholder="Digite seu saldo atual (R$)" class="flex-1 min-w-[180px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold shrink-0">Salvar saldo</button>
+              <button type="button" onclick="adjustManualBalance(50)" class="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold shrink-0">+R$ 50</button>
+              <button type="button" onclick="adjustManualBalance(-50)" class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-xs font-semibold shrink-0">-R$ 50</button>
             </form>
           </div>
         </div>
@@ -576,28 +669,32 @@
     </main>
 
     <!-- Barra de abas inferior exclusiva do modo Celular (sem precisar arrastar para o lado) -->
-    <footer id="mobile-bottom-nav" class="grid grid-cols-6 border-t border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-1 py-1.5 shrink-0">
-      <button type="button" data-mobile-tab="chat" onclick="switchTab('chat')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold transition">
+    <footer id="mobile-bottom-nav" class="grid grid-cols-7 border-t border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-0.5 py-1.5 shrink-0">
+      <button type="button" data-mobile-tab="chat" onclick="switchTab('chat')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[9px] font-semibold transition">
         <span>🧭</span>
         <span class="truncate w-full text-center">Chat</span>
       </button>
-      <button type="button" data-mobile-tab="debts" onclick="switchTab('debts')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold transition">
+      <button type="button" data-mobile-tab="debts" onclick="switchTab('debts')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[9px] font-semibold transition">
         <span>🤝</span>
         <span class="truncate w-full text-center">Dívidas</span>
       </button>
-      <button type="button" data-mobile-tab="expenses" onclick="switchTab('expenses')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold transition">
+      <button type="button" data-mobile-tab="expenses" onclick="switchTab('expenses')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[9px] font-semibold transition">
         <span>💸</span>
         <span class="truncate w-full text-center">Gastos</span>
       </button>
-      <button type="button" data-mobile-tab="goals" onclick="switchTab('goals')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold transition">
+      <button type="button" data-mobile-tab="goals" onclick="switchTab('goals')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[9px] font-semibold transition">
         <span>🎯</span>
         <span class="truncate w-full text-center">Metas</span>
       </button>
-      <button type="button" data-mobile-tab="alerts" onclick="switchTab('alerts')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold transition">
+      <button type="button" data-mobile-tab="charts" onclick="switchTab('charts')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[9px] font-semibold transition">
+        <span>📊</span>
+        <span class="truncate w-full text-center">Gráficos</span>
+      </button>
+      <button type="button" data-mobile-tab="alerts" onclick="switchTab('alerts')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[9px] font-semibold transition">
         <span>🔔</span>
         <span class="truncate w-full text-center">Alertas</span>
       </button>
-      <button type="button" data-mobile-tab="data" onclick="switchTab('data')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold transition">
+      <button type="button" data-mobile-tab="data" onclick="switchTab('data')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[9px] font-semibold transition">
         <span>⚙️</span>
         <span class="truncate w-full text-center">Dados</span>
       </button>
@@ -609,10 +706,73 @@
     let debtFilter = 'all';
     let toastTimer = null;
     let recognition = null;
+    let deferredInstallPrompt = null;
 
-    function formatTimeNow() {
-      const now = new Date();
-      return now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    function setupPWAInstallSupport() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#059669"/><text x="96" y="116" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="72" font-weight="800" fill="#ffffff">MB</text></svg>`;
+        const iconUrl = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: 'Meu Bolso — Controle Financeiro & Compassa',
+          short_name: 'Meu Bolso',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#059669',
+          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestUrl;
+        document.head.appendChild(link);
+
+        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+          const swCode = `
+            self.addEventListener('install', () => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (err) {
+        // Ignora caso o ambiente bloqueie blob manifest/sw
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const installBtn = document.getElementById('btn-install-app');
+        if (installBtn) {
+          installBtn.textContent = '📲 Instalar agora';
+        }
+      });
+    }
+
+    async function triggerInstallApp() {
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (choice && choice.outcome === 'accepted') {
+            showToast('Aplicativo instalado', 'Meu Bolso foi adicionado ao seu dispositivo.', 'emerald');
+          } else {
+            showToast('Instalação cancelada', 'Você pode instalar quando quiser pelo menu do navegador.', 'amber');
+          }
+          return;
+        } catch (err) {
+          deferredInstallPrompt = null;
+        }
+      }
+
+      showToast(
+        'Instalar aplicativo',
+        'No Chrome/Android, abra o menu ⋮ e toque em "Instalar aplicativo" ou "Adicionar à tela inicial". No iPhone/Safari, toque em Compartilhar > "Adicionar à Tela de Início".',
+        'indigo'
+      );
     }
 
     function formatBRL(value) {
@@ -621,6 +781,14 @@
       }
       const num = Number(value) || 0;
       return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatTimeNow() {
+      try {
+        return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      } catch (err) {
+        return 'Agora';
+      }
     }
 
     function escapeHTML(str) {
@@ -638,6 +806,7 @@
         theme: 'light',
         privacyHidden: false,
         activeTab: 'chat',
+        manualBalance: 1200,
         pixKey: 'guilherme@pix.exemplo',
         monthlyBudget: 2500,
         messages: [
@@ -666,7 +835,7 @@
           body: 'Guilherme, confira suas pendências e metas de hoje no aplicativo.',
           style: 'emerald',
           frequency: 'Imediata / Manual',
-          channel: 'both',
+          channel: 'inapp',
           sound: true,
           vibrate: true
         },
@@ -863,7 +1032,7 @@
     }
 
     function switchTab(tabName) {
-      const validTabs = ['chat', 'debts', 'expenses', 'goals', 'alerts', 'data'];
+      const validTabs = ['chat', 'debts', 'expenses', 'goals', 'charts', 'alerts', 'data'];
       const target = validTabs.includes(tabName) ? tabName : 'chat';
       state.activeTab = target;
 
@@ -903,12 +1072,15 @@
       const payable = openDebts.filter((d) => d.type === 'payable').reduce((acc, d) => acc + Number(d.amount || 0), 0);
       const expensesTotal = state.expenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
       const goalsTotal = state.goals.reduce((acc, g) => acc + Number(g.current || 0), 0);
+      const balanceTotal = Number(state.manualBalance || 0);
 
+      const elBal = document.getElementById('stat-balance');
       const elRec = document.getElementById('stat-receivable');
       const elPay = document.getElementById('stat-payable');
       const elExp = document.getElementById('stat-expenses');
       const elGoal = document.getElementById('stat-goals');
 
+      if (elBal) elBal.textContent = formatBRL(balanceTotal);
       if (elRec) elRec.textContent = formatBRL(receivable);
       if (elPay) elPay.textContent = formatBRL(payable);
       if (elExp) elExp.textContent = formatBRL(expensesTotal);
@@ -945,17 +1117,33 @@
           .map(
             (d) =>
               `<li class="flex items-center justify-between gap-2 rounded-xl bg-emerald-500/10 px-2.5 py-1.5 text-xs">
-                <span class="font-semibold">✨ ${escapeHTML(d.person)}</span>
+                <span class="font-semibold">💚 ${escapeHTML(d.person)}</span>
                 <span class="font-extrabold text-emerald-700 dark:text-emerald-300">${formatBRL(d.amount)}</span>
               </li>`
           )
           .join('');
         return {
           kind: 'card',
-          badge: '💚 Quem está te devendo',
+          badge: '💚 Pessoas que estão te devendo',
           accent: 'emerald',
           headline: `Total a receber: ${formatBRL(totalRec)}`,
           listHtml: `<ul class="space-y-1.5 mt-2">${itemsHtml}</ul>`
+        };
+      }
+
+      if (q.includes('resumo') || q.includes('semanal') || q.includes('orçamento') || q.includes('orcamento') || q.includes('gasto') || q.includes('saldo')) {
+        const expTotal = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+        const budget = Number(state.monthlyBudget || 2500);
+        const remaining = budget - expTotal;
+        const bal = Number(state.manualBalance || 0);
+        return {
+          kind: 'card',
+          badge: '🧭 Resumo do Compassa',
+          accent: 'indigo',
+          headline: `Saldo manual: ${formatBRL(bal)} • Gastos: ${formatBRL(expTotal)}`,
+          detail: remaining >= 0
+            ? `✨ Ainda restam ${formatBRL(remaining)} dentro do seu limite mensal de ${formatBRL(budget)}.`
+            : `⚡ Você ultrapassou o limite mensal de ${formatBRL(budget)} em ${formatBRL(Math.abs(remaining))}.`
         };
       }
 
@@ -1406,30 +1594,263 @@
 
       container.innerHTML = state.goals
         .map((g) => {
+          const current = Number(g.current || 0);
           const target = Math.max(1, Number(g.target || 1));
-          const pct = Math.min(100, Math.round((Number(g.current || 0) / target) * 100));
+          const pct = Math.min(100, Math.round((current / target) * 100));
+
           return `
-            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-2.5">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-2.5">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <h3 class="text-sm font-bold truncate">${escapeHTML(g.name)}</h3>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">${formatBRL(g.current)} de ${formatBRL(g.target)} (${pct}%)</p>
+                  <h3 class="text-xs sm:text-sm font-bold truncate">${escapeHTML(g.name)}</h3>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${formatBRL(current)} de ${formatBRL(target)} (${pct}%)</p>
                 </div>
-                <button type="button" onclick="removeGoal('${g.id}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">✕</button>
+                <button type="button" onclick="removeGoal('${g.id}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 shrink-0">✕</button>
               </div>
               <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                 <div class="h-full bg-indigo-500 transition-all duration-300" style="width: ${pct}%"></div>
               </div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="addGoalAmount('${g.id}', 50)" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">+R$ 50</button>
-                <button type="button" onclick="addGoalAmount('${g.id}', 100)" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">+R$ 100</button>
-                <input id="custom-goal-${g.id}" type="number" step="0.01" min="0.01" placeholder="Outro valor" class="w-24 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1 text-[11px]" />
-                <button type="button" onclick="addCustomGoalAmount('${g.id}')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-indigo-600 text-white">Guardar</button>
+              <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                <button type="button" onclick="addGoalAmount('${g.id}', 50)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">+R$ 50</button>
+                <button type="button" onclick="addGoalAmount('${g.id}', 200)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">+R$ 200</button>
+                <div class="flex items-center gap-1 flex-1 min-w-[130px]">
+                  <input id="custom-goal-${g.id}" type="number" step="0.01" min="0.01" placeholder="Valor" class="w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1 text-[11px]" />
+                  <button type="button" onclick="addCustomGoalAmount('${g.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white shrink-0">Guardar</button>
+                </div>
               </div>
             </div>
           `;
         })
         .join('');
+    }
+
+    function renderCharts() {
+      const openDebts = state.debts.filter((d) => !d.settled);
+      const balanceVal = Math.max(0, Number(state.manualBalance || 0));
+      const recVal = openDebts.filter((d) => d.type === 'receivable').reduce((s, d) => s + Number(d.amount || 0), 0);
+      const expVal = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const goalVal = state.goals.reduce((s, g) => s + Number(g.current || 0), 0);
+      const payVal = openDebts.filter((d) => d.type === 'payable').reduce((s, d) => s + Number(d.amount || 0), 0);
+
+      const overviewItems = [
+        { label: 'Saldo', value: balanceVal, color: '#06b6d4' },
+        { label: 'A receber', value: recVal, color: '#10b981' },
+        { label: 'Metas', value: goalVal, color: '#6366f1' },
+        { label: 'Gastos', value: expVal, color: '#f59e0b' },
+        { label: 'A pagar', value: payVal, color: '#f43f5e' }
+      ];
+
+      // Gráfico redondo (rosca) do contexto geral
+      const donutContainer = document.getElementById('chart-overview-donut');
+      if (donutContainer) {
+        const sumOverview = overviewItems.reduce((acc, item) => acc + item.value, 0);
+        if (sumOverview <= 0) {
+          donutContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Cadastre saldo, gastos, metas ou dívidas para ver o gráfico redondo.</p>`;
+        } else {
+          const radius = 44;
+          const circumference = 2 * Math.PI * radius;
+          let offsetAcc = 0;
+
+          const segmentsSvg = overviewItems
+            .filter((item) => item.value > 0)
+            .map((item) => {
+              const frac = item.value / sumOverview;
+              const dash = frac * circumference;
+              const gap = Math.max(0, circumference - dash);
+              const seg = `<circle cx="60" cy="60" r="${radius}" fill="none" stroke="${item.color}" stroke-width="14" stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}" stroke-dashoffset="${(-offsetAcc).toFixed(2)}" transform="rotate(-90 60 60)" />`;
+              offsetAcc += dash;
+              return seg;
+            })
+            .join('');
+
+          const legendHtml = overviewItems
+            .map((item) => {
+              const pct = Math.round((item.value / sumOverview) * 100);
+              return `
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <span class="inline-flex items-center gap-1.5 font-semibold truncate">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${item.color}"></span>
+                    <span class="truncate">${escapeHTML(item.label)}</span>
+                  </span>
+                  <span class="font-bold text-slate-600 dark:text-slate-300 shrink-0">${formatBRL(item.value)} (${pct}%)</span>
+                </div>
+              `;
+            })
+            .join('');
+
+          donutContainer.innerHTML = `
+            <div class="flex flex-col sm:flex-row items-center gap-3">
+              <svg viewBox="0 0 120 120" class="w-28 h-28 shrink-0">
+                <circle cx="60" cy="60" r="${radius}" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="14" />
+                ${segmentsSvg}
+                <text x="60" y="57" text-anchor="middle" class="fill-slate-400" style="font-size:8px;font-weight:700;">TOTAL</text>
+                <text x="60" y="69" text-anchor="middle" class="fill-slate-800 dark:fill-slate-100" style="font-size:9px;font-weight:800;">${escapeHTML(formatBRL(sumOverview))}</text>
+              </svg>
+              <div class="w-full space-y-1.5">${legendHtml}</div>
+            </div>
+          `;
+        }
+      }
+
+      // Gráfico em onda ("cobrinha") suave do contexto geral
+      const waveContainer = document.getElementById('chart-overview-wave');
+      if (waveContainer) {
+        const maxWave = Math.max(1, ...overviewItems.map((i) => i.value));
+        const width = 280;
+        const topY = 18;
+        const bottomY = 82;
+        const stepX = width / Math.max(1, overviewItems.length - 1);
+
+        const pts = overviewItems.map((item, idx) => {
+          const x = idx * stepX;
+          const ratio = Math.min(1, item.value / maxWave);
+          const y = bottomY - ratio * (bottomY - topY);
+          return { x, y, label: item.label, value: item.value, color: item.color };
+        });
+
+        let smoothPath = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const curr = pts[i];
+          const next = pts[i + 1];
+          const midX = ((curr.x + next.x) / 2).toFixed(1);
+          smoothPath += ` C ${midX} ${curr.y.toFixed(1)}, ${midX} ${next.y.toFixed(1)}, ${next.x.toFixed(1)} ${next.y.toFixed(1)}`;
+        }
+        const areaPath = `${smoothPath} L ${pts[pts.length - 1].x.toFixed(1)} 96 L ${pts[0].x.toFixed(1)} 96 Z`;
+
+        const dotsSvg = pts
+          .map(
+            (p) =>
+              `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${p.color}" stroke="#ffffff" stroke-width="1.5" />`
+          )
+          .join('');
+
+        const labelsHtml = pts
+          .map(
+            (p) =>
+              `<div class="text-center min-w-0">
+                <p class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">${escapeHTML(p.label)}</p>
+                <p class="text-[10px] font-extrabold truncate">${escapeHTML(formatBRL(p.value))}</p>
+              </div>`
+          )
+          .join('');
+
+        waveContainer.innerHTML = `
+          <svg viewBox="0 0 280 105" class="w-full h-28 overflow-visible">
+            <defs>
+              <linearGradient id="meuBolsoWaveGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.35" />
+                <stop offset="50%" stop-color="#10b981" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#6366f1" stop-opacity="0.35" />
+              </linearGradient>
+              <linearGradient id="meuBolsoStrokeGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#06b6d4" />
+                <stop offset="50%" stop-color="#10b981" />
+                <stop offset="100%" stop-color="#6366f1" />
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="50" x2="280" y2="50" stroke="rgba(148,163,184,0.22)" stroke-dasharray="3 3" />
+            <path d="${areaPath}" fill="url(#meuBolsoWaveGrad)" />
+            <path d="${smoothPath}" fill="none" stroke="url(#meuBolsoStrokeGrad)" stroke-width="3" stroke-linecap="round" />
+            ${dotsSvg}
+          </svg>
+          <div class="grid grid-cols-5 gap-1 pt-1">${labelsHtml}</div>
+        `;
+      }
+
+      const expContainer = document.getElementById('chart-expenses-categories');
+      const expTotalEl = document.getElementById('chart-expenses-total');
+      if (expContainer) {
+        const totalsByCat = {};
+        let grandTotal = 0;
+        state.expenses.forEach((e) => {
+          const cat = e.category || 'Outros';
+          const amt = Number(e.amount || 0);
+          totalsByCat[cat] = (totalsByCat[cat] || 0) + amt;
+          grandTotal += amt;
+        });
+
+        if (expTotalEl) expTotalEl.textContent = formatBRL(grandTotal);
+
+        const entries = Object.entries(totalsByCat).sort((a, b) => b[1] - a[1]);
+        if (!entries.length || grandTotal <= 0) {
+          expContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-2">Adicione gastos para visualizar o gráfico por categoria.</p>`;
+        } else {
+          const barColors = ['bg-amber-500', 'bg-emerald-500', 'bg-indigo-500', 'bg-rose-500', 'bg-cyan-500'];
+          expContainer.innerHTML = entries
+            .map(([cat, amt], idx) => {
+              const pct = Math.min(100, Math.round((amt / grandTotal) * 100));
+              const color = barColors[idx % barColors.length];
+              return `
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold">${escapeHTML(cat)}</span>
+                    <span class="font-bold text-slate-600 dark:text-slate-300">${formatBRL(amt)} (${pct}%)</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full ${color} transition-all duration-300" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+        }
+      }
+
+      const debtsContainer = document.getElementById('chart-debts-bars');
+      if (debtsContainer) {
+        const openDebts = state.debts.filter((d) => !d.settled);
+        const rec = openDebts.filter((d) => d.type === 'receivable').reduce((s, d) => s + Number(d.amount || 0), 0);
+        const pay = openDebts.filter((d) => d.type === 'payable').reduce((s, d) => s + Number(d.amount || 0), 0);
+        const maxVal = Math.max(1, rec, pay);
+        const recPct = Math.round((rec / maxVal) * 100);
+        const payPct = Math.round((pay / maxVal) * 100);
+
+        debtsContainer.innerHTML = `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-emerald-700 dark:text-emerald-300">Quem me deve</span>
+              <span class="font-extrabold">${formatBRL(rec)}</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${recPct}%"></div>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-rose-700 dark:text-rose-300">Eu devo</span>
+              <span class="font-extrabold">${formatBRL(pay)}</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full bg-rose-500 transition-all duration-300" style="width: ${payPct}%"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      const goalsContainer = document.getElementById('chart-goals-bars');
+      if (goalsContainer) {
+        if (!state.goals.length) {
+          goalsContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-2">Crie metas para acompanhar o progresso.</p>`;
+        } else {
+          goalsContainer.innerHTML = state.goals
+            .map((g) => {
+              const target = Math.max(1, Number(g.target || 1));
+              const pct = Math.min(100, Math.round((Number(g.current || 0) / target) * 100));
+              return `
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold truncate">${escapeHTML(g.name)}</span>
+                    <span class="font-bold text-indigo-600 dark:text-indigo-400">${pct}%</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full bg-indigo-500 transition-all duration-300" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+        }
+      }
     }
 
     function readNotificationFormValues() {
@@ -1505,9 +1926,7 @@
         try { navigator.vibrate([90, 50, 90]); } catch (e) {}
       }
 
-      if (cfg.channel !== 'inapp') {
-        showToast(cfg.title, cfg.body, cfg.style);
-      }
+      showToast(cfg.title, cfg.body, cfg.style);
 
       if (cfg.channel !== 'inapp' && 'Notification' in window && Notification.permission === 'granted') {
         try {
@@ -1516,10 +1935,8 @@
             silent: !cfg.sound
           });
         } catch (err) {
-          showToast(cfg.title, cfg.body, cfg.style);
+          // Mantém o alerta visual do app caso o navegador bloqueie notificação externa
         }
-      } else if (cfg.channel === 'inapp') {
-        showToast(cfg.title, cfg.body, cfg.style);
       }
 
       state.notificationsLog.unshift({
@@ -1591,8 +2008,32 @@
     function renderSettings() {
       const pixInput = document.getElementById('pix-key-input');
       const budgetInput = document.getElementById('monthly-budget-input');
+      const balanceInput = document.getElementById('manual-balance-input');
       if (pixInput && document.activeElement !== pixInput) pixInput.value = state.pixKey || '';
       if (budgetInput && document.activeElement !== budgetInput) budgetInput.value = state.monthlyBudget || 2500;
+      if (balanceInput && document.activeElement !== balanceInput) balanceInput.value = state.manualBalance ?? 0;
+    }
+
+    function saveManualBalance(event) {
+      event.preventDefault();
+      const input = document.getElementById('manual-balance-input');
+      if (!input) return;
+      const val = parseFloat(input.value);
+      if (isNaN(val)) {
+        showToast('Saldo inválido', 'Digite um valor numérico para o saldo.', 'amber');
+        return;
+      }
+      state.manualBalance = val;
+      renderAll();
+      saveState();
+      showToast('Saldo atualizado', `Saldo manual definido em ${formatBRL(val)}.`, 'emerald');
+    }
+
+    function adjustManualBalance(delta) {
+      state.manualBalance = Number(state.manualBalance || 0) + Number(delta || 0);
+      renderAll();
+      saveState();
+      showToast('Saldo ajustado', `Novo saldo manual: ${formatBRL(state.manualBalance)}.`, 'emerald');
     }
 
     function savePixKey(event) {
@@ -1656,6 +2097,7 @@
       renderDebts();
       renderExpenses();
       renderGoals();
+      renderCharts();
       renderNotifications();
       renderSettings();
     }
@@ -1664,6 +2106,7 @@
       if (!state || typeof state !== 'object') {
         state = getDefaultState();
       }
+      setupPWAInstallSupport();
       applyTheme();
       applyViewMode();
       switchTab(state.activeTab || 'chat');
