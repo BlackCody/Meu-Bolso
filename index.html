@@ -3,11 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#059669" />
   <title>Meu Bolso — Controle Financeiro &amp; Compassa</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#059669" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -21,2162 +18,1565 @@
       }
     };
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      color-scheme: light;
-    }
-    html.dark {
-      color-scheme: dark;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      margin: 0;
-      padding: 0;
-      overflow-x: hidden;
     }
-
-    /* Animações suaves de transição e interação */
     @keyframes tabEnter {
-      from {
-        opacity: 0;
-        transform: translateY(8px) scale(0.992);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-
-    @keyframes compassBubbleIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.97);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    @keyframes userBubbleIn {
-      from {
-        opacity: 0;
-        transform: translateY(8px) translateX(6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) translateX(0);
-      }
-    }
-
-    @keyframes toastSlideIn {
-      from {
-        opacity: 0;
-        transform: translateY(-10px) scale(0.97);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
     .animate-tab-enter {
-      animation: tabEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: tabEnter 0.2s ease-out;
     }
-
-    .animate-compass-msg {
-      animation: compassBubbleIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .animate-user-msg {
-      animation: userBubbleIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .animate-toast-in {
-      animation: toastSlideIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .animate-tab-enter,
-      .animate-compass-msg,
-      .animate-user-msg,
-      .animate-toast-in {
-        animation: none !important;
-      }
-    }
-
-    /* Layout no modo Celular (compacto e sem estourar) */
-    #app-shell.view-mobile {
-      max-width: 390px;
-      width: 100%;
-      margin: 0.75rem auto;
-      border-radius: 2rem;
-      min-height: calc(100dvh - 1.5rem);
-      max-height: calc(100dvh - 1.5rem);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    #app-shell.view-mobile #main-content {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 0.75rem;
-      padding-bottom: 5.5rem;
-    }
-
-    /* Layout no modo Computador (amplo e organizado) */
-    #app-shell.view-desktop {
-      max-width: 1240px;
-      width: 100%;
-      margin: 1rem auto;
-      border-radius: 1.5rem;
-      min-height: calc(100dvh - 2rem);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    #app-shell.view-desktop #main-content {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 1.25rem;
-    }
-
-    /* Scrollbar discreta */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.45);
-      border-radius: 9999px;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: rgba(71, 85, 105, 0.65); }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
-  <!-- Toast / Alerta visual dentro do app (nunca usa alert()) -->
-  <div id="app-toast" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none">
-    <div id="app-toast-card" class="pointer-events-auto rounded-2xl border px-4 py-3 shadow-xl backdrop-blur-md animate-toast-in flex items-start justify-between gap-3 bg-white/95 dark:bg-slate-900/95 border-emerald-200 dark:border-emerald-800 text-slate-900 dark:text-slate-100">
-      <div class="min-w-0">
-        <p id="app-toast-title" class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Aviso</p>
-        <p id="app-toast-body" class="text-sm mt-0.5 break-words"></p>
-      </div>
-      <button type="button" onclick="hideToast()" aria-label="Fechar aviso" class="text-xs font-semibold px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:opacity-80 shrink-0">
-        OK
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen antialiased transition-colors duration-200">
+
+  <!-- Tela de Bloqueio por PIN (opcional) -->
+  <div id="pinLockOverlay" class="hidden fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl mb-3">🔒</div>
+      <h2 class="text-lg font-bold">Meu Bolso</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">Digite seu PIN de 4 dígitos</p>
+      <input id="pinUnlockInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+        class="w-full text-center tracking-[0.6em] text-2xl font-bold rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 py-3 px-4 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      <p id="pinUnlockError" class="hidden text-xs text-rose-500 mt-2">PIN incorreto. Tente novamente.</p>
+      <button type="button" onclick="checkPinUnlock()"
+        class="mt-4 w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+        Entrar
       </button>
     </div>
   </div>
 
-  <!-- Contêiner principal do aplicativo -->
-  <div id="app-shell" class="view-mobile relative bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl transition-all duration-200">
-    <!-- Cabeçalho superior -->
-    <header class="shrink-0 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur px-3 py-2.5 sm:px-5 sm:py-3.5">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-extrabold shadow-sm shrink-0">
-            MB
-          </div>
-          <div class="min-w-0">
-            <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Meu Bolso</h1>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Olá, Guilherme • Controle &amp; Compassa</p>
-          </div>
+  <!-- Toast de Notificação Modificada no App -->
+  <div id="appToast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[90] w-[92%] max-w-md rounded-2xl border shadow-xl p-4 transition-all duration-300">
+    <div class="flex items-start gap-3">
+      <div id="appToastIcon" class="text-xl leading-none mt-0.5">🔔</div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <h4 id="appToastTitle" class="font-bold text-sm truncate">Alerta Meu Bolso</h4>
+          <button type="button" onclick="closeToast()" class="text-xs opacity-70 hover:opacity-100">✕</button>
         </div>
+        <p id="appToastBody" class="text-xs mt-1 opacity-90"></p>
+      </div>
+    </div>
+  </div>
 
-        <!-- Ações rápidas: Modo Celular/PC, Ocultar Valores, Tema e Menu ⋯ -->
-        <div class="flex items-center gap-1.5 shrink-0">
-          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200/70 dark:border-slate-700">
-            <button
-              id="btn-mode-mobile"
-              type="button"
-              onclick="setViewMode('mobile')"
-              class="px-2 py-1 rounded-[10px] text-[11px] font-semibold transition"
-              title="Modo Celular"
-            >
-              Celular
-            </button>
-            <button
-              id="btn-mode-desktop"
-              type="button"
-              onclick="setViewMode('desktop')"
-              class="px-2 py-1 rounded-[10px] text-[11px] font-semibold transition"
-              title="Modo Computador"
-            >
-              PC
-            </button>
+  <!-- Container Principal (adapta entre Modo PC e Modo Celular) -->
+  <div id="appShell" class="mx-auto w-full max-w-4xl px-3 sm:px-5 pt-3 pb-28 transition-all duration-300">
+
+    <!-- Cabeçalho -->
+    <header class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200/70 dark:border-slate-800/80">
+      <div class="flex items-center gap-2.5">
+        <!-- Logo SVG Profissional -->
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-lg shadow-emerald-600/25 ring-1 ring-white/20 shrink-0">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            <path d="M3 7h16a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3" />
+            <circle cx="16.5" cy="12" r="1.25" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Meu Bolso</h1>
+            <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">PRO</span>
           </div>
-
-          <button
-            id="btn-privacy"
-            type="button"
-            onclick="togglePrivacy()"
-            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition"
-            title="Ocultar ou mostrar valores"
-            aria-label="Ocultar ou mostrar valores"
-          >
-            👁️
-          </button>
-
-          <button
-            id="btn-theme"
-            type="button"
-            onclick="toggleTheme()"
-            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition"
-            title="Alternar tema claro/escuro"
-            aria-label="Alternar tema claro/escuro"
-          >
-            🌙
-          </button>
-
-          <button
-            id="btn-more-menu"
-            type="button"
-            onclick="toggleMoreMenu()"
-            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition"
-            title="Mais abas e atalhos"
-            aria-label="Mais abas e atalhos"
-          >
-            ⋯
-          </button>
+          <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">Gestão Financeira &amp; Compassa AI</p>
         </div>
       </div>
 
-      <!-- Barra de abas exclusiva do modo Computador -->
-      <nav id="desktop-nav" class="hidden mt-3 pt-2.5 border-t border-slate-200/70 dark:border-slate-800 flex-wrap items-center gap-1.5">
-        <button type="button" data-tab-btn="chat" onclick="switchTab('chat')" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Compassa</button>
-        <button type="button" data-tab-btn="debts" onclick="switchTab('debts')" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Dívidas</button>
-        <button type="button" data-tab-btn="expenses" onclick="switchTab('expenses')" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Gastos</button>
-        <button type="button" data-tab-btn="goals" onclick="switchTab('goals')" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Metas</button>
-        <button type="button" data-tab-btn="charts" onclick="switchTab('charts')" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Gráficos</button>
-        <button type="button" data-tab-btn="alerts" onclick="switchTab('alerts')" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Alertas</button>
-        <button type="button" data-tab-btn="data" onclick="switchTab('data')" class="tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Dados</button>
-      </nav>
+      <div class="flex items-center gap-1.5 relative">
+        <button type="button" id="layoutToggleBtn" onclick="toggleLayoutMode()"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+          title="Alternar modo Celular / PC">
+          📱 <span id="layoutToggleText">Modo Celular</span>
+        </button>
+
+        <button type="button" onclick="togglePrivacy()"
+          class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition text-sm"
+          title="Ocultar / mostrar valores" id="privacyBtn">
+          👁️
+        </button>
+
+        <button type="button" onclick="toggleTheme()"
+          class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition text-sm"
+          title="Alternar tema claro/escuro" id="themeBtn">
+          🌙
+        </button>
+
+        <button type="button" onclick="toggleQuickMenu()"
+          class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition text-sm font-bold"
+          title="Menu rápido">
+          ⋯
+        </button>
+
+        <div id="quickMenu" class="hidden absolute right-0 top-12 w-48 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-1.5 z-50">
+          <button type="button" onclick="switchTab('chat'); toggleQuickMenu()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800">💬 Chat (Compassa)</button>
+          <button type="button" onclick="switchTab('dividas'); toggleQuickMenu()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800">🤝 Dívidas</button>
+          <button type="button" onclick="switchTab('gastos'); toggleQuickMenu()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800">💸 Gastos</button>
+          <button type="button" onclick="switchTab('metas'); toggleQuickMenu()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800">🎯 Metas</button>
+          <button type="button" onclick="switchTab('graficos'); toggleQuickMenu()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800">📊 Gráficos</button>
+          <button type="button" onclick="switchTab('alertas'); toggleQuickMenu()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800">🔔 Alertas</button>
+          <button type="button" onclick="switchTab('dados'); toggleQuickMenu()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800">⚙️ Dados</button>
+        </div>
+      </div>
     </header>
 
-    <!-- Menu suspenso de três pontinhos (⋯) -->
-    <div id="more-menu-popover" class="hidden absolute right-3 top-14 z-40 w-60 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-2 animate-toast-in">
-      <p class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Navegação rápida</p>
-      <button type="button" onclick="selectTabFromMore('chat')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
-        <span>🧭 Compassa</span>
-        <span class="text-[10px] text-emerald-600 dark:text-emerald-400">Assistente</span>
-      </button>
-      <button type="button" onclick="selectTabFromMore('debts')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
-        <span>🤝 Dívidas</span>
-        <span class="text-[10px] text-slate-400">Pagar / Receber</span>
-      </button>
-      <button type="button" onclick="selectTabFromMore('expenses')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
-        <span>💸 Gastos</span>
-        <span class="text-[10px] text-slate-400">Orçamento</span>
-      </button>
-      <button type="button" onclick="selectTabFromMore('goals')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
-        <span>🎯 Metas</span>
-        <span class="text-[10px] text-slate-400">Cofrinhos</span>
-      </button>
-      <button type="button" onclick="selectTabFromMore('charts')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
-        <span>📊 Gráficos</span>
-        <span class="text-[10px] text-indigo-500">Visão visual</span>
-      </button>
-      <button type="button" onclick="selectTabFromMore('alerts')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
-        <span>🔔 Alertas &amp; Notificações</span>
-        <span class="text-[10px] text-amber-500">Modificada</span>
-      </button>
-      <button type="button" onclick="selectTabFromMore('data')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
-        <span>⚙️ Dados &amp; Pix</span>
-        <span class="text-[10px] text-slate-400">Backup &amp; App</span>
-      </button>
-    </div>
-
-    <!-- Área de conteúdo principal (apenas uma aba visível por vez) -->
-    <main id="main-content" class="bg-slate-50/70 dark:bg-slate-950/60">
-      <!-- Resumo superior compacto -->
-      <section id="summary-strip" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3">
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-2.5 col-span-2 sm:col-span-1">
-          <div class="flex items-center justify-between gap-1">
-            <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Saldo manual</p>
-            <button
-              type="button"
-              onclick="toggleQuickBalanceEditor()"
-              class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-cyan-50 dark:bg-cyan-950/70 text-cyan-700 dark:text-cyan-300 hover:opacity-85 transition"
-            >
-              Editar
-            </button>
-          </div>
-          <p id="stat-balance" class="text-sm font-extrabold text-cyan-600 dark:text-cyan-400 mt-0.5">R$ 0,00</p>
-          <div id="quick-balance-editor" class="hidden mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
-            <input
-              id="quick-balance-input"
-              type="number"
-              step="0.01"
-              placeholder="Novo saldo (R$)"
-              class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1 text-xs"
-            />
+    <!-- Resumo Superior -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-2.5 mb-4">
+      <div class="col-span-2 lg:col-span-1 relative overflow-hidden bg-gradient-to-br from-emerald-600 via-emerald-600 to-teal-700 text-white rounded-2xl sm:rounded-3xl p-3.5 shadow-lg shadow-emerald-600/20">
+        <div class="absolute -right-6 -top-6 w-20 h-20 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+        <div class="relative z-10">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-100">Saldo disponível</span>
             <div class="flex items-center gap-1">
-              <button type="button" onclick="applyQuickBalance()" class="flex-1 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white text-[10px] font-bold py-1 transition">
-                Salvar
+              <button type="button" onclick="openPixModal()" class="text-[10px] font-semibold bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded-lg transition flex items-center gap-1" title="Abrir minha área Pix">
+                <span>❖</span> Pix
               </button>
-              <button type="button" onclick="adjustManualBalance(50)" class="rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold px-1.5 py-1">
-                +50
-              </button>
-              <button type="button" onclick="adjustManualBalance(-50)" class="rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-[10px] font-bold px-1.5 py-1">
-                -50
-              </button>
+              <button type="button" onclick="promptManualBalance()" class="text-[10px] font-semibold bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-lg transition">Definir</button>
             </div>
           </div>
+          <p id="summaryBalance" class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">R$ 0,00</p>
+          <p class="text-[10px] text-emerald-100/90 mt-0.5 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 inline-block"></span>
+            <span id="autoBalanceBadge">Desconto automático ativo</span>
+          </p>
+          <div class="grid grid-cols-3 gap-1 mt-2.5">
+            <button type="button" onclick="adjustBalance(40)" class="text-[10px] font-semibold bg-white/15 hover:bg-white/25 py-1 rounded-lg transition">+40</button>
+            <button type="button" onclick="adjustBalance(100)" class="text-[10px] font-semibold bg-white/15 hover:bg-white/25 py-1 rounded-lg transition">+100</button>
+            <button type="button" onclick="adjustBalance(-40)" class="text-[10px] font-semibold bg-white/15 hover:bg-white/25 py-1 rounded-lg transition">-40</button>
+          </div>
         </div>
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-2.5">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Quem me deve</p>
-          <p id="stat-receivable" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">R$ 0,00</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3 shadow-sm hover:shadow-md transition">
+        <span class="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400">Quem me deve</span>
+        <p id="summaryOwedToMe" class="text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">R$ 0,00</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3 shadow-sm hover:shadow-md transition">
+        <span class="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400">Eu devo</span>
+        <p id="summaryIOwe" class="text-base sm:text-lg font-extrabold text-rose-600 dark:text-rose-400 mt-1">R$ 0,00</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3 shadow-sm hover:shadow-md transition">
+        <span class="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400">Gastos no mês</span>
+        <p id="summaryExpenses" class="text-base sm:text-lg font-extrabold text-amber-600 dark:text-amber-400 mt-1">R$ 0,00</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3 shadow-sm hover:shadow-md transition">
+        <span class="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400">Guardado em metas</span>
+        <p id="summaryGoals" class="text-base sm:text-lg font-extrabold text-sky-600 dark:text-sky-400 mt-1">R$ 0,00</p>
+      </div>
+    </section>
+
+    <!-- Conteúdo das Abas -->
+    <main class="pb-4">
+      <!-- ABA CHAT (COMPASSA) -->
+      <section id="tab-chat" class="tab-panel animate-tab-enter bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2.5">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">Compassa • Assistente</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Ex: "gastei R$ 14 com lanche"</p>
+          </div>
+          <button type="button" onclick="resetChat()" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            Reiniciar
+          </button>
         </div>
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-2.5">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Eu devo</p>
-          <p id="stat-payable" class="text-sm font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">R$ 0,00</p>
+
+        <div class="flex flex-wrap gap-1.5 mb-2.5">
+          <button type="button" onclick="quickAsk('Qual meu resumo?')" class="text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/20">Resumo</button>
+          <button type="button" onclick="quickAsk('Quem me deve?')" class="text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Quem me deve?</button>
+          <button type="button" onclick="quickAsk('Quanto gastei no mês?')" class="text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Quanto gastei?</button>
+          <button type="button" onclick="quickAsk('Como estão minhas metas?')" class="text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Metas</button>
         </div>
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-2.5">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Gastos no mês</p>
-          <p id="stat-expenses" class="text-sm font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">R$ 0,00</p>
-        </div>
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-2.5">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Guardado em metas</p>
-          <p id="stat-goals" class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5">R$ 0,00</p>
-        </div>
+
+        <div id="chatMessages" class="h-52 sm:h-60 overflow-y-auto space-y-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800 mb-2.5"></div>
+
+        <form onsubmit="handleChatSubmit(event)" class="flex items-center gap-2">
+          <input id="chatInput" type="text" placeholder="Escreva para o Compassa..."
+            class="flex-1 min-w-0 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="button" onclick="startVoiceInput()" id="voiceBtn" title="Entrada por voz"
+            class="shrink-0 p-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">🎤</button>
+          <button type="submit"
+            class="shrink-0 px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Enviar</button>
+        </form>
       </section>
 
-      <!-- ABA 1: COMPASSA -->
-      <section id="tab-chat" data-tab-panel="chat" class="tab-panel animate-tab-enter space-y-2.5">
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 flex flex-col gap-2.5">
-          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-sm font-bold shrink-0">🧭</span>
-              <div class="min-w-0">
-                <p class="text-xs sm:text-sm font-bold truncate">Compassa</p>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Assistente financeiro inteligente</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onclick="clearChatHistory()"
-              class="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition shrink-0"
-            >
-              Reiniciar
-            </button>
-          </div>
-
-          <!-- Mensagens do chat -->
-          <div id="chat-messages" class="space-y-2.5 max-h-[340px] sm:max-h-[420px] overflow-y-auto pr-1"></div>
-
-          <!-- Dicas rápidas logo acima da linha do chat -->
-          <div class="pt-1">
-            <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Dicas rápidas</p>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="sendQuickPrompt('Quem me deve?')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70 hover:opacity-90 transition">
-                Quem me deve?
-              </button>
-              <button type="button" onclick="sendQuickPrompt('A quem eu devo?')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/70 hover:opacity-90 transition">
-                A quem eu devo?
-              </button>
-              <button type="button" onclick="sendQuickPrompt('Resumo semanal')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70 hover:opacity-90 transition">
-                Resumo semanal
-              </button>
-              <button type="button" onclick="sendQuickPrompt('Como está meu orçamento?')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/70 hover:opacity-90 transition">
-                Orçamento
-              </button>
-            </div>
-          </div>
-
-          <!-- Linha de digitação e voz -->
-          <form id="chat-form" onsubmit="handleChatSubmit(event)" class="flex items-center gap-1.5 pt-1">
-            <input
-              id="chat-input"
-              type="text"
-              placeholder="Pergunte sobre dívidas, gastos ou metas..."
-              class="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-            <button
-              id="btn-voice"
-              type="button"
-              onclick="toggleVoiceInput()"
-              title="Falar por voz"
-              aria-label="Falar por voz"
-              class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition shrink-0"
-            >
-              🎤
-            </button>
-            <button
-              type="submit"
-              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition shrink-0"
-            >
-              Enviar
-            </button>
-          </form>
-        </div>
-      </section>
-
-      <!-- ABA 2: DÍVIDAS -->
-      <section id="tab-debts" data-tab-panel="debts" class="tab-panel hidden animate-tab-enter space-y-3">
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4">
-          <h2 class="text-sm font-bold mb-2.5">Nova dívida ou cobrança</h2>
-          <form onsubmit="handleAddDebt(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-            <input id="debt-person" type="text" required placeholder="Pessoa ou empresa" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm" />
-            <input id="debt-amount" type="number" step="0.01" min="0.01" required placeholder="Valor (R$)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm" />
-            <select id="debt-type" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm">
-              <option value="receivable">Estão me devendo</option>
-              <option value="payable">Eu estou devendo</option>
+      <!-- ABA DÍVIDAS -->
+      <section id="tab-dividas" class="tab-panel hidden animate-tab-enter space-y-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm">
+          <h2 class="text-base font-bold mb-3">Cadastrar Dívida ou Cobrança</h2>
+          <form onsubmit="addDebt(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <input id="debtPerson" type="text" required placeholder="Nome da pessoa / loja"
+              class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
+            <input id="debtAmount" type="number" step="0.01" min="0.01" required placeholder="Valor (R$)"
+              class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
+            <select id="debtType"
+              class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+              <option value="receber">Me devem</option>
+              <option value="pagar">Eu devo</option>
             </select>
-            <button type="submit" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold py-2 px-3 transition">
-              Salvar
-            </button>
+            <button type="submit"
+              class="rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-2.5 transition">Adicionar</button>
           </form>
         </div>
 
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h2 class="text-sm font-bold">Lista de dívidas</h2>
-            <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 text-[11px] font-semibold">
-              <button type="button" data-debt-filter="all" onclick="setDebtFilter('all')" class="debt-filter-btn px-2.5 py-1 rounded-[10px]">Todas</button>
-              <button type="button" data-debt-filter="receivable" onclick="setDebtFilter('receivable')" class="debt-filter-btn px-2.5 py-1 rounded-[10px]">Me devem</button>
-              <button type="button" data-debt-filter="payable" onclick="setDebtFilter('payable')" class="debt-filter-btn px-2.5 py-1 rounded-[10px]">Eu devo</button>
+            <h3 class="font-bold text-sm">Lista de Dívidas</h3>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="setDebtFilter('todas')" id="debtFilter-todas" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white">Todas</button>
+              <button type="button" onclick="setDebtFilter('receber')" id="debtFilter-receber" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Me devem</button>
+              <button type="button" onclick="setDebtFilter('pagar')" id="debtFilter-pagar" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Eu devo</button>
             </div>
           </div>
-          <div id="debts-list" class="space-y-2"></div>
+          <div id="debtList" class="space-y-2.5"></div>
         </div>
       </section>
 
-      <!-- ABA 3: GASTOS -->
-      <section id="tab-expenses" data-tab-panel="expenses" class="tab-panel hidden animate-tab-enter space-y-3">
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <h2 class="text-sm font-bold">Orçamento mensal</h2>
-            <span id="budget-status-text" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400"></span>
+      <!-- ABA GASTOS -->
+      <section id="tab-gastos" class="tab-panel hidden animate-tab-enter space-y-4">
+        <!-- Orçamento mensal -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h2 class="text-base font-bold">Orçamento do mês</h2>
+            <div class="flex items-center gap-2">
+              <label for="expenseMonthFilter" class="text-xs text-slate-500">Mês:</label>
+              <input type="month" id="expenseMonthFilter" onchange="renderAll()"
+                class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1 text-xs" />
+            </div>
           </div>
-          <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-3">
-            <div id="budget-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="budgetBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
           </div>
-          <form onsubmit="handleAddExpense(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-            <input id="expense-title" type="text" required placeholder="Descrição do gasto" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm" />
-            <input id="expense-amount" type="number" step="0.01" min="0.01" required placeholder="Valor (R$)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm" />
-            <select id="expense-category" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm">
+          <p id="budgetText" class="text-xs text-slate-500 dark:text-slate-400 mt-2">R$ 0,00 de R$ 2.000,00</p>
+        </div>
+
+        <!-- Novo gasto -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm">
+          <h3 class="font-bold text-sm mb-3">Registrar Gasto</h3>
+          <form onsubmit="addExpense(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <input id="expDesc" type="text" required placeholder="Descrição"
+              class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
+            <input id="expAmount" type="number" step="0.01" min="0.01" required placeholder="Valor (R$)"
+              class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
+            <select id="expCat"
+              class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">
               <option value="Alimentação">Alimentação</option>
               <option value="Transporte">Transporte</option>
               <option value="Moradia">Moradia</option>
               <option value="Lazer">Lazer</option>
               <option value="Outros">Outros</option>
             </select>
-            <button type="submit" class="rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold py-2 px-3 transition">
-              Adicionar gasto
-            </button>
+            <button type="submit"
+              class="rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-2.5 transition">Salvar Gasto</button>
           </form>
         </div>
 
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4">
-          <h2 class="text-sm font-bold mb-2.5">Gastos registrados</h2>
-          <div id="expenses-list" class="space-y-2"></div>
+        <!-- Contas Fixas e Recorrentes -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm">
+          <h3 class="font-bold text-sm mb-3">Contas Fixas e Recorrentes</h3>
+          <form onsubmit="addRecurringBill(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 mb-3">
+            <input id="recName" type="text" required placeholder="Ex: Internet, Aluguel"
+              class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+            <input id="recAmount" type="number" step="0.01" min="0.01" required placeholder="Valor (R$)"
+              class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+            <input id="recDay" type="number" min="1" max="31" required placeholder="Dia venc."
+              class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+            <button type="submit"
+              class="rounded-2xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white font-semibold text-sm py-2 transition">Adicionar Fixa</button>
+          </form>
+          <div id="recurringList" class="space-y-2"></div>
+        </div>
+
+        <!-- Lista de gastos -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm">
+          <h3 class="font-bold text-sm mb-3">Gastos do mês selecionado</h3>
+          <div id="expenseList" class="space-y-2"></div>
         </div>
       </section>
 
-      <!-- ABA 4: METAS -->
-      <section id="tab-goals" data-tab-panel="goals" class="tab-panel hidden animate-tab-enter space-y-3">
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4">
-          <h2 class="text-sm font-bold mb-2.5">Criar nova meta</h2>
-          <form onsubmit="handleAddGoal(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input id="goal-name" type="text" required placeholder="Nome da meta (ex: Reserva)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm" />
-            <input id="goal-target" type="number" step="0.01" min="1" required placeholder="Objetivo (R$)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm" />
-            <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold py-2 px-3 transition">
-              Criar meta
-            </button>
+      <!-- ABA METAS -->
+      <section id="tab-metas" class="tab-panel hidden animate-tab-enter space-y-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm">
+          <h2 class="text-base font-bold mb-3">Criar Meta</h2>
+          <form onsubmit="addGoal(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="goalName" type="text" required placeholder="Ex: Reserva de emergência"
+              class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
+            <input id="goalTarget" type="number" step="0.01" min="1" required placeholder="Objetivo (R$)"
+              class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
+            <button type="submit"
+              class="rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-2.5 transition">Criar Meta</button>
           </form>
         </div>
 
-        <div id="goals-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="goalList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </section>
 
-      <!-- ABA 5: GRÁFICOS -->
-      <section id="tab-charts" data-tab-panel="charts" class="tab-panel hidden animate-tab-enter space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-sm font-bold">Contexto geral (Gráfico redondo)</h2>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Saldo manual, a receber, gastos, dívidas e metas.</p>
-              </div>
-              <span class="text-xs font-extrabold text-cyan-600 dark:text-cyan-400">Rosca</span>
-            </div>
-            <div id="chart-overview-donut" class="pt-1"></div>
-          </div>
-
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-sm font-bold">Curva geral do bolso (Gráfico em onda)</h2>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Movimento suave entre saldo, recebíveis, gastos, metas e dívidas.</p>
-              </div>
-              <span class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">Onda</span>
-            </div>
-            <div id="chart-overview-wave" class="pt-1"></div>
-          </div>
-        </div>
-
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
+      <!-- ABA GRÁFICOS -->
+      <section id="tab-graficos" class="tab-panel hidden animate-tab-enter space-y-3">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
-              <h2 class="text-sm font-bold">Gastos por categoria</h2>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Distribuição proporcional do que você gastou.</p>
+              <h2 class="text-sm sm:text-base font-bold">Resumo Visual &amp; Tendência</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Visão profissional da sua distribuição e evolução</p>
             </div>
-            <span id="chart-expenses-total" class="text-xs font-extrabold text-amber-600 dark:text-amber-400">R$ 0,00</span>
-          </div>
-          <div id="chart-expenses-categories" class="space-y-2.5"></div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-2.5">
-            <h2 class="text-sm font-bold">Balanço de dívidas em aberto</h2>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Comparativo entre quem te deve e o que você deve.</p>
-            <div id="chart-debts-bars" class="space-y-2.5 pt-1"></div>
+            <div class="flex items-center gap-2">
+              <label for="chartMonthFilter" class="text-[11px] text-slate-500">Mês:</label>
+              <input type="month" id="chartMonthFilter" onchange="renderCharts()"
+                class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1 text-xs" />
+            </div>
           </div>
 
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-2.5">
-            <h2 class="text-sm font-bold">Progresso das metas</h2>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Percentual concluído em cada objetivo.</p>
-            <div id="chart-goals-bars" class="space-y-2.5 pt-1"></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+            <div class="p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl bg-gradient-to-b from-slate-50 to-white dark:from-slate-950/80 dark:to-slate-900 border border-slate-200/70 dark:border-slate-800 flex flex-col items-center">
+              <h3 class="text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wider">Contexto Geral (Rosca)</h3>
+              <div id="donutChart" class="w-40 h-40 sm:w-44 sm:h-44 relative flex items-center justify-center"></div>
+              <div id="donutLegend" class="flex flex-wrap justify-center gap-2.5 mt-3 text-[11px] font-medium"></div>
+            </div>
+
+            <div class="p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl bg-gradient-to-b from-slate-50 to-white dark:from-slate-950/80 dark:to-slate-900 border border-slate-200/70 dark:border-slate-800">
+              <h3 class="text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-3 uppercase tracking-wider">Gastos por Categoria</h3>
+              <div id="categoryBars" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Gráfico de Cobrinha (Onda / Área) -->
+          <div class="p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl bg-gradient-to-b from-slate-50 to-white dark:from-slate-950/80 dark:to-slate-900 border border-slate-200/70 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <h3 class="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Gráfico de Cobrinha (Evolução)</h3>
+                <p class="text-[10px] text-slate-400">Curva suave com gradiente e pontos de gasto</p>
+              </div>
+              <span id="waveSummary" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">R$ 0,00</span>
+            </div>
+            <div id="waveChartBox" class="w-full h-40 sm:h-44"></div>
+          </div>
+
+          <!-- Gráfico em Áreas Comparativo -->
+          <div class="mt-3 p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl bg-gradient-to-b from-slate-50 to-white dark:from-slate-950/80 dark:to-slate-900 border border-slate-200/70 dark:border-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div>
+                <h3 id="areaChartTitle" class="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Gráfico em Áreas (Saldo vs Gasto)</h3>
+                <p id="areaChartSubtitle" class="text-[10px] text-slate-400">Camadas acumuladas com preenchimento em gradiente</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70">
+                  <button type="button" id="areaMode-saldo" onclick="setAreaChartMode('saldo')"
+                    class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-600 text-white shadow-sm transition">
+                    Saldo × Gasto
+                  </button>
+                  <button type="button" id="areaMode-dividas" onclick="setAreaChartMode('dividas')"
+                    class="px-2.5 py-1 rounded-lg text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+                    Dívidas × Receber
+                  </button>
+                </div>
+                <div id="areaChartLegend" class="flex items-center gap-2.5 text-[10px] font-semibold">
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Saldo</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Gasto</span>
+                </div>
+              </div>
+            </div>
+            <div id="areaChartBox" class="w-full h-44 sm:h-48"></div>
           </div>
         </div>
       </section>
 
-      <!-- ABA 6: ALERTAS & SISTEMA DE NOTIFICAÇÃO MODIFICADA -->
-      <section id="tab-alerts" data-tab-panel="alerts" class="tab-panel hidden animate-tab-enter space-y-3">
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-bold">Sistema de Notificação Modificada</h2>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Alerta visual personalizado no app sem aviso genérico estranho do navegador.</p>
-            </div>
-            <button
-              type="button"
-              onclick="requestDeviceNotificationPermission()"
-              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
-            >
-              Testar permissão do sistema
-            </button>
-          </div>
+      <!-- ABA ALERTAS -->
+      <section id="tab-alertas" class="tab-panel hidden animate-tab-enter space-y-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm">
+          <h2 class="text-base font-bold mb-1">Notificação Modificada no App</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+            O alerta visual dentro do próprio aplicativo é o padrão principal (evita notificações genéricas do Chrome com apenas o nome do site).
+          </p>
 
-          <form onsubmit="handleSaveAndSendCustomNotification(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Título modificado</label>
-              <input id="notif-custom-title" type="text" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm" />
+              <label class="text-xs font-semibold">Título</label>
+              <input id="alertTitle" type="text" value="Lembrete Meu Bolso"
+                class="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Estilo / Cor do destaque</label>
-              <select id="notif-custom-style" onchange="renderNotificationPreview()" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm">
-                <option value="emerald">✨ Esmeralda (Positivo / Meta)</option>
-                <option value="amber">⚡ Âmbar (Atenção / Orçamento)</option>
-                <option value="rose">🔥 Rubi (Cobrança / Dívida)</option>
-                <option value="indigo">🧭 Índigo (Compassa / Resumo)</option>
+              <label class="text-xs font-semibold">Cor / Estilo</label>
+              <select id="alertStyle"
+                class="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm">
+                <option value="emerald">Verde (Sucesso)</option>
+                <option value="amber">Amarelo (Atenção)</option>
+                <option value="rose">Vermelho (Urgente)</option>
+                <option value="sky">Azul (Informativo)</option>
               </select>
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Mensagem modificada</label>
-              <textarea id="notif-custom-body" rows="2" required oninput="renderNotificationPreview()" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm"></textarea>
+              <label class="text-xs font-semibold">Mensagem</label>
+              <input id="alertMsg" type="text" value="Hora de conferir seus gastos e dívidas de hoje!"
+                class="mt-1 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
             </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Frequência sugerida</label>
-              <select id="notif-custom-freq" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm">
-                <option value="Imediata / Manual">Imediata / Manual</option>
-                <option value="Diária (Manhã)">Diária (Manhã)</option>
-                <option value="Semanal (Domingo)">Semanal (Domingo)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Canal de entrega</label>
-              <select id="notif-custom-channel" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm">
-                <option value="inapp">Alerta Modificado no App (Recomendado)</option>
-                <option value="both">Alerta no App + Tentar Notificação do Navegador</option>
-                <option value="device">Apenas Tentar Notificação do Navegador</option>
-              </select>
-            </div>
+          </div>
 
-            <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
-              <div class="flex items-center gap-4 text-xs">
-                <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                  <input id="notif-custom-sound" type="checkbox" class="rounded" />
-                  <span>Som suave</span>
-                </label>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                  <input id="notif-custom-vibrate" type="checkbox" class="rounded" />
-                  <span>Vibração</span>
-                </label>
-              </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="saveCustomNotificationTemplate()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
-                  Salvar modelo
-                </button>
-                <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-                  Disparar agora
-                </button>
-              </div>
-            </div>
-          </form>
-
-          <!-- Pré-visualização ao vivo -->
-          <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Pré-visualização modificada</p>
-            <div id="notif-preview-box" class="rounded-2xl border p-3 transition-all"></div>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <button type="button" onclick="triggerCustomAlert()" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+              🔔 Disparar alerta agora
+            </button>
+            <button type="button" onclick="saveAlertTemplate()" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">
+              Salvar modelo
+            </button>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4">
-          <h2 class="text-sm font-bold mb-2.5">Histórico de alertas disparados</h2>
-          <div id="notifications-log" class="space-y-2"></div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm">
+          <h3 class="font-bold text-sm mb-2">Histórico de Alertas</h3>
+          <div id="alertHistory" class="space-y-2 text-xs text-slate-600 dark:text-slate-300"></div>
         </div>
       </section>
 
-      <!-- ABA 7: DADOS, PIX & INSTALAR APLICATIVO -->
-      <section id="tab-data" data-tab-panel="data" class="tab-panel hidden animate-tab-enter space-y-3">
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-bold">Instalar Meu Bolso como Aplicativo</h2>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Adicione à tela inicial do celular ou computador para abrir como app.</p>
-            </div>
-            <button
-              id="btn-install-app"
-              type="button"
-              onclick="triggerInstallApp()"
-              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
-            >
-              📲 Instalar aplicativo
-            </button>
-          </div>
-          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 p-2.5 text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
-            <p><strong>Chrome / Android:</strong> toque no botão acima ou no menu <strong>⋮</strong> do Chrome e escolha <strong>"Instalar aplicativo"</strong> / <strong>"Adicionar à tela inicial"</strong>.</p>
-            <p><strong>Safari / iPhone:</strong> toque em <strong>Compartilhar</strong> e depois em <strong>"Adicionar à Tela de Início"</strong>.</p>
-            <p><strong>Na Vercel:</strong> coloque um <code>manifest.webmanifest</code> e os ícones PNG (192x192 e 512x512) na raiz do projeto para o Chrome reconhecer como app independente sem o selo do navegador no canto.</p>
-          </div>
-        </div>
-
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-3">
-          <h2 class="text-sm font-bold">Chave Pix &amp; Limite Mensal</h2>
+      <!-- ABA DADOS -->
+      <section id="tab-dados" class="tab-panel hidden animate-tab-enter space-y-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm">
+          <h2 class="text-base font-bold mb-3">Configurações Gerais</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <form onsubmit="savePixKey(event)" class="flex gap-2">
-              <input id="pix-key-input" type="text" placeholder="Sua chave Pix (CPF, e-mail, celular...)" class="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm" />
-              <button type="submit" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0">Salvar</button>
-              <button type="button" onclick="copyPixKey()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold shrink-0">Copiar</button>
-            </form>
-            <form onsubmit="saveMonthlyBudget(event)" class="flex gap-2">
-              <input id="monthly-budget-input" type="number" step="0.01" min="1" placeholder="Limite mensal de gastos (R$)" class="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm" />
-              <button type="submit" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0">Atualizar</button>
-            </form>
+            <div>
+              <label class="text-xs font-semibold">Sua Chave Pix</label>
+              <div class="flex gap-2 mt-1">
+                <input id="pixKeyInput" type="text" placeholder="CPF, e-mail, telefone ou aleatória"
+                  class="flex-1 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+                <button type="button" onclick="savePixKey()" class="px-3.5 py-2 rounded-2xl bg-emerald-600 text-white text-xs font-semibold">Salvar</button>
+                <button type="button" onclick="copyPixKey()" class="px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Copiar</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-xs font-semibold">Limite mensal de gastos (R$)</label>
+              <div class="flex gap-2 mt-1">
+                <input id="budgetLimitInput" type="number" step="0.01" min="1"
+                  class="flex-1 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+                <button type="button" onclick="saveBudgetLimit()" class="px-3.5 py-2 rounded-2xl bg-emerald-600 text-white text-xs font-semibold">Salvar</button>
+              </div>
+            </div>
           </div>
 
-          <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
-            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Saldo manual (sem Open Finance)</label>
-            <form onsubmit="saveManualBalance(event)" class="flex flex-wrap gap-2">
-              <input id="manual-balance-input" type="number" step="0.01" placeholder="Digite seu saldo atual (R$)" class="flex-1 min-w-[180px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm" />
-              <button type="submit" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold shrink-0">Salvar saldo</button>
-              <button type="button" onclick="adjustManualBalance(50)" class="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold shrink-0">+R$ 50</button>
-              <button type="button" onclick="adjustManualBalance(-50)" class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-xs font-semibold shrink-0">-R$ 50</button>
-            </form>
+          <label class="mt-4 flex items-center gap-2.5 text-xs font-medium cursor-pointer select-none">
+            <input id="autoBalanceToggle" type="checkbox" onchange="toggleAutoBalance()" class="w-4 h-4 rounded accent-emerald-600" />
+            <span>Descontar gastos e dívidas automaticamente do saldo manual</span>
+          </label>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm">
+          <h3 class="font-bold text-sm mb-3">Backup e Dados</h3>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportJSON()" class="px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">Exportar JSON</button>
+            <button type="button" onclick="exportCSV()" class="px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">Exportar CSV</button>
+            <label class="px-3.5 py-2 rounded-2xl bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 text-xs font-semibold cursor-pointer">
+              Importar JSON
+              <input type="file" accept="application/json" onchange="importJSON(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="resetAllData()" class="px-3.5 py-2 rounded-2xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold">Restaurar padrão</button>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-bold">Resetar dados de demonstração</h2>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Restaura o estado inicial salvo localmente.</p>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm">
+          <h3 class="font-bold text-sm mb-3">Segurança (PIN de 4 dígitos)</h3>
+          <div class="flex flex-wrap gap-2">
+            <input id="pinSetInput" type="password" inputmode="numeric" maxlength="4" placeholder="Novo PIN"
+              class="w-32 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm text-center tracking-widest" />
+            <button type="button" onclick="savePin()" class="px-3.5 py-2 rounded-2xl bg-emerald-600 text-white text-xs font-semibold">Ativar PIN</button>
+            <button type="button" onclick="lockNow()" class="px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Bloquear agora</button>
+            <button type="button" onclick="removePin()" class="px-3.5 py-2 rounded-2xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 text-xs font-semibold">Remover PIN</button>
           </div>
-          <button type="button" onclick="resetDemoData()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
-            Restaurar padrão
-          </button>
         </div>
       </section>
     </main>
-
-    <!-- Barra de abas inferior exclusiva do modo Celular (sem precisar arrastar para o lado) -->
-    <footer id="mobile-bottom-nav" class="grid grid-cols-7 border-t border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-0.5 py-1.5 shrink-0">
-      <button type="button" data-mobile-tab="chat" onclick="switchTab('chat')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[9px] font-semibold transition">
-        <span>🧭</span>
-        <span class="truncate w-full text-center">Chat</span>
-      </button>
-      <button type="button" data-mobile-tab="debts" onclick="switchTab('debts')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[9px] font-semibold transition">
-        <span>🤝</span>
-        <span class="truncate w-full text-center">Dívidas</span>
-      </button>
-      <button type="button" data-mobile-tab="expenses" onclick="switchTab('expenses')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[9px] font-semibold transition">
-        <span>💸</span>
-        <span class="truncate w-full text-center">Gastos</span>
-      </button>
-      <button type="button" data-mobile-tab="goals" onclick="switchTab('goals')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[9px] font-semibold transition">
-        <span>🎯</span>
-        <span class="truncate w-full text-center">Metas</span>
-      </button>
-      <button type="button" data-mobile-tab="charts" onclick="switchTab('charts')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[9px] font-semibold transition">
-        <span>📊</span>
-        <span class="truncate w-full text-center">Gráficos</span>
-      </button>
-      <button type="button" data-mobile-tab="alerts" onclick="switchTab('alerts')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[9px] font-semibold transition">
-        <span>🔔</span>
-        <span class="truncate w-full text-center">Alertas</span>
-      </button>
-      <button type="button" data-mobile-tab="data" onclick="switchTab('data')" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[9px] font-semibold transition">
-        <span>⚙️</span>
-        <span class="truncate w-full text-center">Dados</span>
-      </button>
-    </footer>
   </div>
 
+  <!-- Modal Rápido de Pix Profissional -->
+  <div id="pixModal" class="hidden fixed inset-0 z-[95] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold text-lg">❖</div>
+          <div>
+            <h3 class="text-sm font-extrabold">Área Pix</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Configure, copie ou gere cobrança</p>
+          </div>
+        </div>
+        <button type="button" onclick="closePixModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xs">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Sua Chave Pix</label>
+          <div class="flex gap-2 mt-1">
+            <input id="pixModalKeyInput" type="text" placeholder="CPF, e-mail, telefone ou aleatória"
+              class="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <button type="button" onclick="savePixFromModal()" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition">Salvar</button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+          <p class="text-[11px] font-semibold mb-2">Gerar mensagem de cobrança</p>
+          <div class="flex gap-2">
+            <input id="pixChargeName" type="text" placeholder="Nome"
+              class="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs" />
+            <input id="pixChargeValue" type="number" step="0.01" min="0.01" placeholder="Valor (R$)"
+              class="w-24 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2 mt-2.5">
+            <button type="button" onclick="copyPixKey()" class="py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300/70 dark:hover:bg-slate-700 text-xs font-semibold transition">Copiar chave</button>
+            <button type="button" onclick="copyCustomPixCharge()" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Copiar cobrança</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de Abas Fixa em Baixo (Celular e PC) -->
+  <nav id="bottomTabs" class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[96%] max-w-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-700/80 shadow-2xl shadow-slate-900/15 rounded-2xl px-1.5 py-1.5 flex items-center justify-around z-40">
+    <button type="button" data-tab="chat" onclick="switchTab('chat')" class="tab-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-semibold transition">💬<span>Chat</span></button>
+    <button type="button" data-tab="dividas" onclick="switchTab('dividas')" class="tab-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-semibold transition">🤝<span>Dívidas</span></button>
+    <button type="button" data-tab="gastos" onclick="switchTab('gastos')" class="tab-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-semibold transition">💸<span>Gastos</span></button>
+    <button type="button" data-tab="metas" onclick="switchTab('metas')" class="tab-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-semibold transition">🎯<span>Metas</span></button>
+    <button type="button" data-tab="graficos" onclick="switchTab('graficos')" class="tab-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-semibold transition">📊<span>Gráficos</span></button>
+    <button type="button" data-tab="alertas" onclick="switchTab('alertas')" class="tab-btn-mobile hidden sm:flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-semibold transition">🔔<span>Alertas</span></button>
+    <button type="button" data-tab="dados" onclick="switchTab('dados')" class="tab-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-semibold transition">⚙️<span>Dados</span></button>
+  </nav>
+
   <script>
-    const STORAGE_KEY = 'meu_bolso_state_v4';
-    let debtFilter = 'all';
-    let toastTimer = null;
-    let recognition = null;
-    let deferredInstallPrompt = null;
+    const STORAGE_KEY = 'meu_bolso_data_v2';
 
-    function setupPWAInstallSupport() {
-      try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#059669"/><text x="96" y="116" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="72" font-weight="800" fill="#ffffff">MB</text></svg>`;
-        const iconUrl = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
-        const manifest = {
-          name: 'Meu Bolso — Controle Financeiro & Compassa',
-          short_name: 'Meu Bolso',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#0f172a',
-          theme_color: '#059669',
-          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' }]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(blob);
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = manifestUrl;
-        document.head.appendChild(link);
-
-        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-          const swCode = `
-            self.addEventListener('install', () => self.skipWaiting());
-            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-          `;
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {});
-        }
-      } catch (err) {
-        // Ignora caso o ambiente bloqueie blob manifest/sw
+    const defaultState = {
+      balance: 0,
+      budgetLimit: 2000,
+      pixKey: '',
+      autoBalance: true,
+      privacy: false,
+      theme: 'light',
+      layoutMode: 'pc',
+      pin: '',
+      debts: [],
+      expenses: [],
+      recurringBills: [],
+      goals: [],
+      alertHistory: [],
+      alertTemplate: {
+        title: 'Lembrete Meu Bolso',
+        msg: 'Hora de conferir seus gastos e dívidas de hoje!',
+        style: 'emerald'
       }
+    };
 
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        const installBtn = document.getElementById('btn-install-app');
-        if (installBtn) {
-          installBtn.textContent = '📲 Instalar agora';
-        }
-      });
-    }
-
-    async function triggerInstallApp() {
-      if (deferredInstallPrompt) {
-        try {
-          deferredInstallPrompt.prompt();
-          const choice = await deferredInstallPrompt.userChoice;
-          deferredInstallPrompt = null;
-          if (choice && choice.outcome === 'accepted') {
-            showToast('Aplicativo instalado', 'Meu Bolso foi adicionado ao seu dispositivo.', 'emerald');
-          } else {
-            showToast('Instalação cancelada', 'Você pode instalar quando quiser pelo menu do navegador.', 'amber');
-          }
-          return;
-        } catch (err) {
-          deferredInstallPrompt = null;
-        }
-      }
-
-      showToast(
-        'Instalar aplicativo',
-        'No Chrome/Android, abra o menu ⋮ e toque em "Instalar aplicativo" ou "Adicionar à tela inicial". No iPhone/Safari, toque em Compartilhar > "Adicionar à Tela de Início".',
-        'indigo'
-      );
-    }
-
-    function formatBRL(value) {
-      if (state && state.privacyHidden) {
-        return 'R$ ••••';
-      }
-      const num = Number(value) || 0;
-      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
-
-    function formatTimeNow() {
-      try {
-        return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-      } catch (err) {
-        return 'Agora';
-      }
-    }
-
-    function escapeHTML(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function getDefaultState() {
-      return {
-        viewMode: 'mobile',
-        theme: 'light',
-        privacyHidden: false,
-        activeTab: 'chat',
-        manualBalance: 1200,
-        pixKey: 'guilherme@pix.exemplo',
-        monthlyBudget: 2500,
-        messages: [
-          {
-            id: 'welcome-' + Date.now(),
-            sender: 'compassa',
-            kind: 'greeting',
-            text: 'Olá, Guilherme, o que você precisa?',
-            time: formatTimeNow()
-          }
-        ],
-        debts: [
-          { id: 'd1', person: 'Lucas', amount: 180, type: 'receivable', settled: false },
-          { id: 'd2', person: 'Internet Fibra', amount: 119.9, type: 'payable', settled: false }
-        ],
-        expenses: [
-          { id: 'e1', title: 'Supermercado', amount: 340, category: 'Alimentação' },
-          { id: 'e2', title: 'Uber / Corridas', amount: 85, category: 'Transporte' }
-        ],
-        goals: [
-          { id: 'g1', name: 'Reserva de Emergência', target: 3000, current: 1250 },
-          { id: 'g2', name: 'Viagem de Férias', target: 2000, current: 600 }
-        ],
-        notifConfig: {
-          title: '✨ Meu Bolso • Atualização',
-          body: 'Guilherme, confira suas pendências e metas de hoje no aplicativo.',
-          style: 'emerald',
-          frequency: 'Imediata / Manual',
-          channel: 'inapp',
-          sound: true,
-          vibrate: true
-        },
-        notificationsLog: [
-          {
-            id: 'n1',
-            title: '🧭 Compassa pronto',
-            body: 'Olá, Guilherme! Seu painel financeiro está atualizado.',
-            style: 'indigo',
-            channel: 'inapp',
-            time: formatTimeNow()
-          }
-        ]
-      };
-    }
+    let state = loadState();
+    let currentTab = 'chat';
+    let debtFilter = 'todas';
+    let areaChartMode = 'saldo';
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getDefaultState();
-        const parsed = JSON.parse(raw);
-        const def = getDefaultState();
-        return {
-          ...def,
-          ...parsed,
-          messages: Array.isArray(parsed.messages) && parsed.messages.length ? parsed.messages : def.messages,
-          debts: Array.isArray(parsed.debts) ? parsed.debts : def.debts,
-          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : def.expenses,
-          goals: Array.isArray(parsed.goals) ? parsed.goals : def.goals,
-          notifConfig: { ...def.notifConfig, ...(parsed.notifConfig || {}) },
-          notificationsLog: Array.isArray(parsed.notificationsLog) ? parsed.notificationsLog : def.notificationsLog
-        };
-      } catch (err) {
-        return getDefaultState();
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch (e) {
+        return structuredClone(defaultState);
       }
     }
-
-    let state = loadState();
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        // Ignora erro de cota caso o navegador bloqueie escrita
-      }
+      } catch (e) {}
+    }
+
+    function getCurrentMonthKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatBRL(value) {
+      if (state.privacy) return 'R$ •••••';
+      return (Number(value) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
     }
 
     function showToast(title, body, style = 'emerald') {
-      const toast = document.getElementById('app-toast');
-      const card = document.getElementById('app-toast-card');
-      const titleEl = document.getElementById('app-toast-title');
-      const bodyEl = document.getElementById('app-toast-body');
-      if (!toast || !card || !titleEl || !bodyEl) return;
-
-      const palette = {
-        emerald: 'text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800',
-        amber: 'text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800',
-        rose: 'text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800',
-        indigo: 'text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800'
+      const toast = document.getElementById('appToast');
+      const styles = {
+        emerald: 'bg-emerald-50 dark:bg-emerald-950 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-100',
+        amber: 'bg-amber-50 dark:bg-amber-950 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-100',
+        rose: 'bg-rose-50 dark:bg-rose-950 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-100',
+        sky: 'bg-sky-50 dark:bg-sky-950 border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-100'
       };
-      const cls = palette[style] || palette.emerald;
-      card.className = `pointer-events-auto rounded-2xl border px-4 py-3 shadow-xl backdrop-blur-md animate-toast-in flex items-start justify-between gap-3 bg-white/95 dark:bg-slate-900/95 ${cls}`;
-      titleEl.textContent = title;
-      bodyEl.textContent = body;
+      toast.className = `fixed top-4 left-1/2 -translate-x-1/2 z-[90] w-[92%] max-w-md rounded-2xl border shadow-xl p-4 transition-all duration-300 ${styles[style] || styles.emerald}`;
+      document.getElementById('appToastTitle').textContent = title;
+      document.getElementById('appToastBody').textContent = body;
       toast.classList.remove('hidden');
-
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        hideToast();
-      }, 4200);
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(closeToast, 4000);
     }
 
-    function hideToast() {
-      const toast = document.getElementById('app-toast');
-      if (toast) toast.classList.add('hidden');
+    function closeToast() {
+      document.getElementById('appToast').classList.add('hidden');
     }
 
-    function playSoftTone() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(660, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
-        gain.gain.setValueAtTime(0.06, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.22);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.23);
-      } catch (err) {
-        // Ignora bloqueio de áudio
-      }
-    }
-
+    // Tema e Layout
     function applyTheme() {
-      const root = document.documentElement;
-      const btn = document.getElementById('btn-theme');
-      if (state.theme === 'dark') {
-        root.classList.add('dark');
-        if (btn) btn.textContent = '☀️';
-      } else {
-        root.classList.remove('dark');
-        if (btn) btn.textContent = '🌙';
-      }
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
     }
 
     function toggleTheme() {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
       applyTheme();
+    }
+
+    function toggleLayoutMode() {
+      state.layoutMode = state.layoutMode === 'mobile' ? 'pc' : 'mobile';
+      applyLayoutMode();
       saveState();
     }
 
-    function applyPrivacyIcon() {
-      const btn = document.getElementById('btn-privacy');
-      if (btn) btn.textContent = state.privacyHidden ? '🙈' : '👁️';
+    function applyLayoutMode() {
+      const shell = document.getElementById('appShell');
+      const nav = document.getElementById('bottomTabs');
+      const txt = document.getElementById('layoutToggleText');
+      if (state.layoutMode === 'mobile') {
+        shell.classList.remove('max-w-4xl', 'max-w-5xl');
+        shell.classList.add('max-w-md');
+        if (nav) {
+          nav.classList.remove('max-w-2xl');
+          nav.classList.add('max-w-md', 'px-1');
+        }
+        txt.textContent = 'Modo PC';
+      } else {
+        shell.classList.remove('max-w-md', 'max-w-5xl');
+        shell.classList.add('max-w-4xl');
+        if (nav) {
+          nav.classList.remove('max-w-md', 'px-1');
+          nav.classList.add('max-w-2xl');
+        }
+        txt.textContent = 'Modo Celular';
+      }
     }
 
     function togglePrivacy() {
-      state.privacyHidden = !state.privacyHidden;
-      applyPrivacyIcon();
+      state.privacy = !state.privacy;
+      saveState();
       renderAll();
+    }
+
+    function toggleQuickMenu() {
+      document.getElementById('quickMenu').classList.toggle('hidden');
+    }
+
+    // Navegação
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const active = document.getElementById(`tab-${tab}`);
+      if (active) active.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = `tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap ${
+          isActive ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
+      });
+
+      document.querySelectorAll('.tab-btn-mobile').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = `tab-btn-mobile flex flex-col items-center p-1.5 rounded-xl text-[10px] font-semibold ${
+          isActive ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10' : 'text-slate-500 dark:text-slate-400'
+        }`;
+      });
+
+      if (tab === 'graficos') renderCharts();
+    }
+
+    // Saldo
+    function adjustBalance(delta) {
+      state.balance = (Number(state.balance) || 0) + delta;
       saveState();
-    }
-
-    function applyViewMode() {
-      const shell = document.getElementById('app-shell');
-      const desktopNav = document.getElementById('desktop-nav');
-      const mobileBottomNav = document.getElementById('mobile-bottom-nav');
-      const btnMobile = document.getElementById('btn-mode-mobile');
-      const btnDesktop = document.getElementById('btn-mode-desktop');
-      if (!shell) return;
-
-      const isDesktop = state.viewMode === 'desktop';
-      shell.classList.toggle('view-desktop', isDesktop);
-      shell.classList.toggle('view-mobile', !isDesktop);
-
-      if (desktopNav) {
-        desktopNav.classList.toggle('hidden', !isDesktop);
-        desktopNav.classList.toggle('flex', isDesktop);
-      }
-      if (mobileBottomNav) {
-        mobileBottomNav.classList.toggle('hidden', isDesktop);
-        mobileBottomNav.classList.toggle('grid', !isDesktop);
-      }
-      if (btnMobile) {
-        btnMobile.className = !isDesktop
-          ? 'px-2 py-1 rounded-[10px] text-[11px] font-semibold bg-emerald-600 text-white transition'
-          : 'px-2 py-1 rounded-[10px] text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition';
-      }
-      if (btnDesktop) {
-        btnDesktop.className = isDesktop
-          ? 'px-2 py-1 rounded-[10px] text-[11px] font-semibold bg-emerald-600 text-white transition'
-          : 'px-2 py-1 rounded-[10px] text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition';
-      }
-    }
-
-    function setViewMode(mode) {
-      state.viewMode = mode === 'desktop' ? 'desktop' : 'mobile';
-      applyViewMode();
-      renderNavigation();
-      saveState();
-    }
-
-    function toggleMoreMenu() {
-      const menu = document.getElementById('more-menu-popover');
-      if (menu) menu.classList.toggle('hidden');
-    }
-
-    function selectTabFromMore(tabName) {
-      const menu = document.getElementById('more-menu-popover');
-      if (menu) menu.classList.add('hidden');
-      switchTab(tabName);
-    }
-
-    function renderNavigation() {
-      const active = state.activeTab || 'chat';
-      document.querySelectorAll('.tab-pill').forEach((btn) => {
-        const isCurrent = btn.getAttribute('data-tab-btn') === active;
-        btn.className = isCurrent
-          ? 'tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white shadow-sm transition'
-          : 'tab-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
-      });
-
-      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
-        const isCurrent = btn.getAttribute('data-mobile-tab') === active;
-        btn.className = isCurrent
-          ? 'mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 transition'
-          : 'mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
-      });
-    }
-
-    function switchTab(tabName) {
-      const validTabs = ['chat', 'debts', 'expenses', 'goals', 'charts', 'alerts', 'data'];
-      const target = validTabs.includes(tabName) ? tabName : 'chat';
-      state.activeTab = target;
-
-      if (target === 'chat') {
-        const hasGreeting = state.messages.some((m) => m.sender === 'compassa' && m.text === 'Olá, Guilherme, o que você precisa?');
-        if (!hasGreeting) {
-          state.messages.push({
-            id: 'greet-' + Date.now(),
-            sender: 'compassa',
-            kind: 'greeting',
-            text: 'Olá, Guilherme, o que você precisa?',
-            time: formatTimeNow()
-          });
-        }
-      }
-
-      document.querySelectorAll('.tab-panel').forEach((panel) => {
-        const panelTab = panel.getAttribute('data-tab-panel');
-        if (panelTab === target) {
-          panel.classList.remove('hidden');
-          panel.classList.remove('animate-tab-enter');
-          void panel.offsetWidth;
-          panel.classList.add('animate-tab-enter');
-        } else {
-          panel.classList.add('hidden');
-        }
-      });
-
-      renderNavigation();
       renderAll();
+    }
+
+    function promptManualBalance() {
+      const val = prompt('Informe seu saldo atual (R$):', state.balance);
+      if (val === null) return;
+      const num = parseFloat(val.replace(',', '.'));
+      if (!isNaN(num)) {
+        state.balance = num;
+        saveState();
+        renderAll();
+      }
+    }
+
+    // Dívidas
+    function addDebt(e) {
+      e.preventDefault();
+      const person = document.getElementById('debtPerson').value.trim();
+      const amount = parseFloat(document.getElementById('debtAmount').value);
+      const type = document.getElementById('debtType').value;
+      if (!person || isNaN(amount)) return;
+      state.debts.unshift({ id: Date.now(), person, amount, type, paid: false });
+      e.target.reset();
       saveState();
+      renderAll();
+      showToast('Dívida registrada', `${person}: ${formatBRL(amount)}`, 'emerald');
     }
 
-    function renderSummaryCards() {
-      const openDebts = state.debts.filter((d) => !d.settled);
-      const receivable = openDebts.filter((d) => d.type === 'receivable').reduce((acc, d) => acc + Number(d.amount || 0), 0);
-      const payable = openDebts.filter((d) => d.type === 'payable').reduce((acc, d) => acc + Number(d.amount || 0), 0);
-      const expensesTotal = state.expenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
-      const goalsTotal = state.goals.reduce((acc, g) => acc + Number(g.current || 0), 0);
-      const balanceTotal = Number(state.manualBalance || 0);
-
-      const elBal = document.getElementById('stat-balance');
-      const elRec = document.getElementById('stat-receivable');
-      const elPay = document.getElementById('stat-payable');
-      const elExp = document.getElementById('stat-expenses');
-      const elGoal = document.getElementById('stat-goals');
-
-      if (elBal) elBal.textContent = formatBRL(balanceTotal);
-      if (elRec) elRec.textContent = formatBRL(receivable);
-      if (elPay) elPay.textContent = formatBRL(payable);
-      if (elExp) elExp.textContent = formatBRL(expensesTotal);
-      if (elGoal) elGoal.textContent = formatBRL(goalsTotal);
-    }
-
-    function buildCompassaReply(rawQuestion) {
-      const q = String(rawQuestion || '').toLowerCase().trim();
-      const allOpenDebts = state.debts.filter((d) => !d.settled);
-      const whoOwesMe = allOpenDebts.filter((d) => d.type === 'receivable');
-      const whoIOwe = allOpenDebts.filter((d) => d.type === 'payable');
-
-      if (q.includes('quem me deve') || q.includes('me deve') || q.includes('receber')) {
-        if (allOpenDebts.length === 0) {
-          return {
-            kind: 'card',
-            badge: '✨ Status das dívidas',
-            accent: 'emerald',
-            headline: 'Não há dívidas no momento.',
-            detail: 'Nenhuma cobrança ou pendência aberta no seu controle.'
-          };
-        }
-        if (whoOwesMe.length === 0) {
-          return {
-            kind: 'card',
-            badge: '🌿 Quem me deve',
-            accent: 'emerald',
-            headline: 'Ninguém está lhe devendo no momento.',
-            detail: 'Tudo certo por aqui: não há valores pendentes a receber.'
-          };
-        }
-        const totalRec = whoOwesMe.reduce((s, d) => s + Number(d.amount || 0), 0);
-        const itemsHtml = whoOwesMe
-          .map(
-            (d) =>
-              `<li class="flex items-center justify-between gap-2 rounded-xl bg-emerald-500/10 px-2.5 py-1.5 text-xs">
-                <span class="font-semibold">💚 ${escapeHTML(d.person)}</span>
-                <span class="font-extrabold text-emerald-700 dark:text-emerald-300">${formatBRL(d.amount)}</span>
-              </li>`
-          )
-          .join('');
-        return {
-          kind: 'card',
-          badge: '💚 Pessoas que estão te devendo',
-          accent: 'emerald',
-          headline: `Total a receber: ${formatBRL(totalRec)}`,
-          listHtml: `<ul class="space-y-1.5 mt-2">${itemsHtml}</ul>`
-        };
-      }
-
-      if (q.includes('a quem eu devo') || q.includes('eu devo') || q.includes('pagar') || q.includes('dívida') || q.includes('divida')) {
-        if (allOpenDebts.length === 0) {
-          return {
-            kind: 'card',
-            badge: '✨ Status das dívidas',
-            accent: 'emerald',
-            headline: 'Não há dívidas no momento.',
-            detail: 'Você não possui dívidas em aberto no momento.'
-          };
-        }
-        if (whoIOwe.length === 0) {
-          return {
-            kind: 'card',
-            badge: '🕊️ Minhas dívidas',
-            accent: 'emerald',
-            headline: 'Não há dívidas no momento.',
-            detail: 'Você não deve nada a ninguém no momento.'
-          };
-        }
-        const totalPay = whoIOwe.reduce((s, d) => s + Number(d.amount || 0), 0);
-        const itemsHtml = whoIOwe
-          .map(
-            (d) =>
-              `<li class="flex items-center justify-between gap-2 rounded-xl bg-rose-500/10 px-2.5 py-1.5 text-xs">
-                <span class="font-semibold">📌 ${escapeHTML(d.person)}</span>
-                <span class="font-extrabold text-rose-700 dark:text-rose-300">${formatBRL(d.amount)}</span>
-              </li>`
-          )
-          .join('');
-        return {
-          kind: 'card',
-          badge: '❤️ Dívidas que você deve pagar',
-          accent: 'rose',
-          headline: `Total que você deve: ${formatBRL(totalPay)}`,
-          listHtml: `<ul class="space-y-1.5 mt-2">${itemsHtml}</ul>`
-        };
-      }
-
-      if (q.includes('resumo') || q.includes('semanal') || q.includes('orçamento') || q.includes('orcamento') || q.includes('gasto') || q.includes('saldo')) {
-        const expTotal = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-        const budget = Number(state.monthlyBudget || 2500);
-        const remaining = budget - expTotal;
-        const bal = Number(state.manualBalance || 0);
-        return {
-          kind: 'card',
-          badge: '🧭 Resumo do Compassa',
-          accent: 'indigo',
-          headline: `Saldo manual: ${formatBRL(bal)} • Gastos: ${formatBRL(expTotal)}`,
-          detail: remaining >= 0
-            ? `✨ Ainda restam ${formatBRL(remaining)} dentro do seu limite mensal de ${formatBRL(budget)}.`
-            : `⚡ Você ultrapassou o limite mensal de ${formatBRL(budget)} em ${formatBRL(Math.abs(remaining))}.`
-        };
-      }
-
-      return {
-        kind: 'card',
-        badge: '🧭 Compassa',
-        accent: 'indigo',
-        headline: 'Posso te ajudar com suas finanças, Guilherme!',
-        detail: 'Pergunte "Quem me deve?", "A quem eu devo?" ou "Resumo semanal" para ver os detalhes.'
-      };
-    }
-
-    function renderMessages() {
-      const container = document.getElementById('chat-messages');
-      if (!container) return;
-
-      const accentStyles = {
-        emerald: 'bg-emerald-50/90 dark:bg-emerald-950/40 border-emerald-200/80 dark:border-emerald-800/70',
-        rose: 'bg-rose-50/90 dark:bg-rose-950/40 border-rose-200/80 dark:border-rose-800/70',
-        indigo: 'bg-indigo-50/90 dark:bg-indigo-950/40 border-indigo-200/80 dark:border-indigo-800/70'
-      };
-
-      container.innerHTML = state.messages
-        .map((msg) => {
-          if (msg.sender === 'user') {
-            return `
-              <div class="flex justify-end animate-user-msg">
-                <div class="max-w-[85%] rounded-2xl rounded-br-sm bg-emerald-600 text-white px-3 py-2 text-xs sm:text-sm shadow-sm">
-                  <p class="break-words">${escapeHTML(msg.text)}</p>
-                  <span class="block text-[10px] text-emerald-100 text-right mt-1">${escapeHTML(msg.time || '')}</span>
-                </div>
-              </div>
-            `;
-          }
-
-          if (msg.card) {
-            const boxCls = accentStyles[msg.card.accent] || accentStyles.indigo;
-            return `
-              <div class="flex justify-start animate-compass-msg">
-                <div class="max-w-[92%] rounded-2xl rounded-bl-sm border p-3 shadow-sm ${boxCls}">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-bold tracking-wide">${escapeHTML(msg.card.badge)}</span>
-                    <span class="text-[10px] text-slate-400">${escapeHTML(msg.time || '')}</span>
-                  </div>
-                  <p class="text-xs sm:text-sm font-extrabold mt-1">${escapeHTML(msg.card.headline)}</p>
-                  ${msg.card.detail ? `<p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${escapeHTML(msg.card.detail)}</p>` : ''}
-                  ${msg.card.listHtml || ''}
-                </div>
-              </div>
-            `;
-          }
-
-          return `
-            <div class="flex justify-start animate-compass-msg">
-              <div class="max-w-[88%] rounded-2xl rounded-bl-sm bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm">
-                <p class="font-semibold text-slate-800 dark:text-slate-100">${escapeHTML(msg.text)}</p>
-                <span class="block text-[10px] text-slate-400 mt-1">${escapeHTML(msg.time || '')}</span>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-
-      container.scrollTop = container.scrollHeight;
-    }
-
-    function sendPromptText(text) {
-      const clean = String(text || '').trim();
-      if (!clean) return;
-
-      state.messages.push({
-        id: 'u-' + Date.now(),
-        sender: 'user',
-        text: clean,
-        time: formatTimeNow()
+    function setDebtFilter(f) {
+      debtFilter = f;
+      ['todas', 'receber', 'pagar'].forEach(k => {
+        const btn = document.getElementById(`debtFilter-${k}`);
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold ${
+          k === f ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800'
+        }`;
       });
-
-      const replyCard = buildCompassaReply(clean);
-      state.messages.push({
-        id: 'c-' + (Date.now() + 1),
-        sender: 'compassa',
-        card: replyCard,
-        time: formatTimeNow()
-      });
-
-      renderMessages();
-      saveState();
-    }
-
-    function handleChatSubmit(event) {
-      event.preventDefault();
-      const input = document.getElementById('chat-input');
-      if (!input) return;
-      const val = input.value;
-      input.value = '';
-      sendPromptText(val);
-    }
-
-    function sendQuickPrompt(promptText) {
-      sendPromptText(promptText);
-    }
-
-    function clearChatHistory() {
-      state.messages = [
-        {
-          id: 'greet-' + Date.now(),
-          sender: 'compassa',
-          kind: 'greeting',
-          text: 'Olá, Guilherme, o que você precisa?',
-          time: formatTimeNow()
-        }
-      ];
-      renderMessages();
-      saveState();
-      showToast('Compassa', 'Conversa reiniciada com a saudação inicial.', 'indigo');
-    }
-
-    function toggleVoiceInput() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        showToast('Voz indisponível', 'Seu navegador não suporta reconhecimento de voz aqui.', 'amber');
-        return;
-      }
-
-      if (recognition) {
-        try { recognition.stop(); } catch (e) {}
-        recognition = null;
-        return;
-      }
-
-      recognition = new SpeechRecognition();
-      recognition.lang = 'pt-BR';
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-
-      const btn = document.getElementById('btn-voice');
-      if (btn) btn.textContent = '⏹️';
-
-      recognition.onresult = (event) => {
-        const transcript = event.results[0] && event.results[0][0] ? event.results[0][0].transcript : '';
-        if (transcript) {
-          sendPromptText(transcript);
-        }
-      };
-
-      recognition.onend = () => {
-        if (btn) btn.textContent = '🎤';
-        recognition = null;
-      };
-
-      recognition.onerror = () => {
-        if (btn) btn.textContent = '🎤';
-        recognition = null;
-        showToast('Voz', 'Não foi possível capturar o áudio agora.', 'amber');
-      };
-
-      recognition.start();
-    }
-
-    function setDebtFilter(filterName) {
-      debtFilter = filterName;
       renderDebts();
     }
 
-    function handleAddDebt(event) {
-      event.preventDefault();
-      const personEl = document.getElementById('debt-person');
-      const amountEl = document.getElementById('debt-amount');
-      const typeEl = document.getElementById('debt-type');
-      if (!personEl || !amountEl || !typeEl) return;
-
-      const person = personEl.value.trim();
-      const amount = parseFloat(amountEl.value);
-      const type = typeEl.value;
-      if (!person || isNaN(amount) || amount <= 0) return;
-
-      state.debts.unshift({
-        id: 'debt-' + Date.now(),
-        person,
-        amount,
-        type,
-        settled: false
-      });
-
-      personEl.value = '';
-      amountEl.value = '';
-      renderAll();
+    function toggleDebtPaid(id) {
+      const d = state.debts.find(x => x.id === id);
+      if (!d) return;
+      d.paid = !d.paid;
+      if (state.autoBalance) {
+        if (d.type === 'receber') state.balance += d.paid ? d.amount : -d.amount;
+        else state.balance += d.paid ? -d.amount : d.amount;
+      }
       saveState();
-      showToast('Dívida salva', `${person} (${formatBRL(amount)}) adicionado.`, 'emerald');
+      renderAll();
     }
 
-    function toggleDebtSettled(id) {
-      const item = state.debts.find((d) => d.id === id);
-      if (!item) return;
-      item.settled = !item.settled;
-      renderAll();
+    function deleteDebt(id) {
+      state.debts = state.debts.filter(x => x.id !== id);
       saveState();
+      renderAll();
     }
 
-    function removeDebt(id) {
-      state.debts = state.debts.filter((d) => d.id !== id);
-      renderAll();
-      saveState();
+    function copyPixCharge(id) {
+      const d = state.debts.find(x => x.id === id);
+      if (!d) return;
+      const pix = state.pixKey ? `\nChave Pix: ${state.pixKey}` : '';
+      const msg = `Oi ${d.person}! Só passando para lembrar do valor de ${d.amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}.${pix}`;
+      copyTextFallback(msg);
+      showToast('Cobrança copiada', 'Mensagem pronta para colar no WhatsApp.', 'sky');
     }
 
     function renderDebts() {
-      const list = document.getElementById('debts-list');
-      if (!list) return;
-
-      document.querySelectorAll('.debt-filter-btn').forEach((btn) => {
-        const active = btn.getAttribute('data-debt-filter') === debtFilter;
-        btn.className = active
-          ? 'debt-filter-btn px-2.5 py-1 rounded-[10px] bg-emerald-600 text-white transition'
-          : 'debt-filter-btn px-2.5 py-1 rounded-[10px] text-slate-600 dark:text-slate-300 transition';
-      });
-
-      const filtered = state.debts.filter((d) => {
-        if (debtFilter === 'receivable') return d.type === 'receivable';
-        if (debtFilter === 'payable') return d.type === 'payable';
-        return true;
-      });
-
+      const list = document.getElementById('debtList');
+      const filtered = state.debts.filter(d => debtFilter === 'todas' || d.type === debtFilter);
       if (!filtered.length) {
-        list.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 py-3 text-center">Nenhum registro neste filtro.</p>`;
+        list.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Nenhuma dívida cadastrada.</p>';
         return;
       }
-
-      list.innerHTML = filtered
-        .map((d) => {
-          const isRec = d.type === 'receivable';
-          const tag = isRec ? 'Me deve' : 'Eu devo';
-          const tagCls = isRec
-            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-            : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300';
-
-          return `
-            <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-slate-800 p-2.5 ${d.settled ? 'opacity-60' : ''}">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="text-xs sm:text-sm font-bold truncate ${d.settled ? 'line-through' : ''}">${escapeHTML(d.person)}</span>
-                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${tagCls}">${tag}</span>
-                </div>
-                <p class="text-xs font-extrabold mt-0.5">${formatBRL(d.amount)}</p>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="toggleDebtSettled('${d.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
-                  ${d.settled ? 'Reabrir' : 'Quitar'}
-                </button>
-                <button type="button" onclick="removeDebt('${d.id}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">
-                  ✕
-                </button>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
+      list.innerHTML = filtered.map(d => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+          <div>
+            <p class="text-sm font-bold ${d.paid ? 'line-through opacity-50' : ''}">${d.person}</p>
+            <p class="text-[11px] ${d.type === 'receber' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} font-semibold">
+              ${d.type === 'receber' ? 'Me deve' : 'Eu devo'} • ${formatBRL(d.amount)}
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${d.type === 'receber' && !d.paid ? `<button type="button" onclick="copyPixCharge(${d.id})" class="px-2.5 py-1.5 rounded-xl bg-sky-100 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-semibold">Pix</button>` : ''}
+            <button type="button" onclick="toggleDebtPaid(${d.id})" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+              ${d.paid ? 'Reabrir' : 'Quitar'}
+            </button>
+            <button type="button" onclick="deleteDebt(${d.id})" class="px-2.5 py-1.5 rounded-xl bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-semibold">Excluir</button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    function handleAddExpense(event) {
-      event.preventDefault();
-      const titleEl = document.getElementById('expense-title');
-      const amountEl = document.getElementById('expense-amount');
-      const catEl = document.getElementById('expense-category');
-      if (!titleEl || !amountEl || !catEl) return;
-
-      const title = titleEl.value.trim();
-      const amount = parseFloat(amountEl.value);
-      const category = catEl.value;
-      if (!title || isNaN(amount) || amount <= 0) return;
-
-      state.expenses.unshift({
-        id: 'exp-' + Date.now(),
-        title,
-        amount,
-        category
-      });
-
-      titleEl.value = '';
-      amountEl.value = '';
-      renderAll();
+    // Gastos e Contas Fixas
+    function addExpense(e) {
+      e.preventDefault();
+      const desc = document.getElementById('expDesc').value.trim();
+      const amount = parseFloat(document.getElementById('expAmount').value);
+      const category = document.getElementById('expCat').value;
+      const month = document.getElementById('expenseMonthFilter').value || getCurrentMonthKey();
+      if (!desc || isNaN(amount)) return;
+      state.expenses.unshift({ id: Date.now(), desc, amount, category, month });
+      if (state.autoBalance) state.balance = (Number(state.balance) || 0) - amount;
+      e.target.reset();
       saveState();
-      showToast('Gasto registrado', `${title} (${formatBRL(amount)}) salvo.`, 'amber');
+      renderAll();
+      showToast(
+        'Gasto descontado do saldo',
+        `${desc}: -${formatBRL(amount)}${state.autoBalance ? ` • Saldo: ${formatBRL(state.balance)}` : ''}`,
+        'amber'
+      );
     }
 
-    function removeExpense(id) {
-      state.expenses = state.expenses.filter((e) => e.id !== id);
-      renderAll();
+    function deleteExpense(id) {
+      const target = state.expenses.find(x => x.id === id);
+      if (target && state.autoBalance) {
+        state.balance = (Number(state.balance) || 0) + target.amount;
+      }
+      state.expenses = state.expenses.filter(x => x.id !== id);
       saveState();
+      renderAll();
+    }
+
+    function addRecurringBill(e) {
+      e.preventDefault();
+      const name = document.getElementById('recName').value.trim();
+      const amount = parseFloat(document.getElementById('recAmount').value);
+      const day = parseInt(document.getElementById('recDay').value, 10);
+      if (!name || isNaN(amount)) return;
+      state.recurringBills.push({ id: Date.now(), name, amount, day });
+      e.target.reset();
+      saveState();
+      renderRecurringBills();
+    }
+
+    function launchRecurringBill(id) {
+      const b = state.recurringBills.find(x => x.id === id);
+      if (!b) return;
+      const month = document.getElementById('expenseMonthFilter').value || getCurrentMonthKey();
+      state.expenses.unshift({ id: Date.now(), desc: `${b.name} (Fixa)`, amount: b.amount, category: 'Moradia', month });
+      if (state.autoBalance) state.balance -= b.amount;
+      saveState();
+      renderAll();
+      showToast('Conta fixa lançada', `${b.name}: ${formatBRL(b.amount)}`, 'emerald');
+    }
+
+    function deleteRecurringBill(id) {
+      state.recurringBills = state.recurringBills.filter(x => x.id !== id);
+      saveState();
+      renderRecurringBills();
+    }
+
+    function renderRecurringBills() {
+      const box = document.getElementById('recurringList');
+      if (!state.recurringBills.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400">Nenhuma conta fixa cadastrada.</p>';
+        return;
+      }
+      box.innerHTML = state.recurringBills.map(b => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+          <div class="text-xs">
+            <span class="font-bold">${b.name}</span> • Dia ${b.day} • <span class="text-amber-600 font-semibold">${formatBRL(b.amount)}</span>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="launchRecurringBill(${b.id})" class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-[11px] font-semibold">Lançar</button>
+            <button type="button" onclick="deleteRecurringBill(${b.id})" class="px-2 py-1 rounded-xl bg-rose-100 dark:bg-rose-500/15 text-rose-600 text-[11px] font-semibold">✕</button>
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderExpenses() {
-      const total = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const budget = Math.max(1, Number(state.monthlyBudget || 2500));
-      const pct = Math.min(100, Math.round((total / budget) * 100));
+      const month = document.getElementById('expenseMonthFilter').value || getCurrentMonthKey();
+      const filtered = state.expenses.filter(x => (x.month || getCurrentMonthKey()) === month);
+      const total = filtered.reduce((s, x) => s + x.amount, 0);
+      const pct = Math.min(100, (total / (state.budgetLimit || 1)) * 100);
+      const bar = document.getElementById('budgetBar');
+      bar.style.width = `${pct}%`;
+      bar.className = `h-full transition-all duration-300 ${pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500'}`;
+      document.getElementById('budgetText').textContent = `${formatBRL(total)} de ${formatBRL(state.budgetLimit)} (${Math.round(pct)}%)`;
 
-      const bar = document.getElementById('budget-progress-bar');
-      const status = document.getElementById('budget-status-text');
-      if (bar) {
-        bar.style.width = pct + '%';
-        bar.className = pct >= 90
-          ? 'h-full bg-rose-500 transition-all duration-300'
-          : pct >= 70
-          ? 'h-full bg-amber-500 transition-all duration-300'
-          : 'h-full bg-emerald-500 transition-all duration-300';
-      }
-      if (status) {
-        status.textContent = `${formatBRL(total)} / ${formatBRL(budget)} (${pct}%)`;
-      }
-
-      const list = document.getElementById('expenses-list');
-      if (!list) return;
-
-      if (!state.expenses.length) {
-        list.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 py-3 text-center">Nenhum gasto registrado ainda.</p>`;
+      const list = document.getElementById('expenseList');
+      if (!filtered.length) {
+        list.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Nenhum gasto neste mês.</p>';
         return;
       }
-
-      list.innerHTML = state.expenses
-        .map(
-          (e) => `
-          <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-slate-800 p-2.5">
-            <div class="min-w-0">
-              <p class="text-xs sm:text-sm font-bold truncate">${escapeHTML(e.title)}</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHTML(e.category)}</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-xs sm:text-sm font-extrabold text-amber-600 dark:text-amber-400">${formatBRL(e.amount)}</span>
-              <button type="button" onclick="removeExpense('${e.id}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">✕</button>
-            </div>
+      list.innerHTML = filtered.map(x => `
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+          <div>
+            <p class="text-sm font-bold">${x.desc}</p>
+            <p class="text-[11px] text-slate-500">${x.category}</p>
           </div>
-        `
-        )
-        .join('');
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold text-amber-600 dark:text-amber-400">${formatBRL(x.amount)}</span>
+            <button type="button" onclick="deleteExpense(${x.id})" class="px-2 py-1 rounded-xl bg-rose-100 dark:bg-rose-500/15 text-rose-600 text-xs">✕</button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    function handleAddGoal(event) {
-      event.preventDefault();
-      const nameEl = document.getElementById('goal-name');
-      const targetEl = document.getElementById('goal-target');
-      if (!nameEl || !targetEl) return;
-
-      const name = nameEl.value.trim();
-      const target = parseFloat(targetEl.value);
-      if (!name || isNaN(target) || target <= 0) return;
-
-      state.goals.push({
-        id: 'goal-' + Date.now(),
-        name,
-        target,
-        current: 0
-      });
-
-      nameEl.value = '';
-      targetEl.value = '';
-      renderAll();
+    // Metas
+    function addGoal(e) {
+      e.preventDefault();
+      const name = document.getElementById('goalName').value.trim();
+      const target = parseFloat(document.getElementById('goalTarget').value);
+      if (!name || isNaN(target)) return;
+      state.goals.push({ id: Date.now(), name, target, saved: 0 });
+      e.target.reset();
       saveState();
-      showToast('Meta criada', `${name} (${formatBRL(target)}) adicionada.`, 'indigo');
+      renderAll();
     }
 
-    function addGoalAmount(id, delta) {
-      const g = state.goals.find((item) => item.id === id);
+    function addToGoal(id, amount) {
+      const g = state.goals.find(x => x.id === id);
       if (!g) return;
-      g.current = Math.max(0, Number(g.current || 0) + Number(delta || 0));
-      renderAll();
+      g.saved = Math.max(0, g.saved + amount);
       saveState();
+      renderAll();
     }
 
-    function addCustomGoalAmount(id) {
-      const input = document.getElementById('custom-goal-' + id);
-      if (!input) return;
-      const val = parseFloat(input.value);
-      if (isNaN(val) || val <= 0) {
-        showToast('Valor inválido', 'Digite um valor maior que zero para guardar na meta.', 'amber');
-        return;
-      }
-      addGoalAmount(id, val);
-      input.value = '';
-      showToast('Valor guardado', `Adicionado ${formatBRL(val)} na meta.`, 'emerald');
-    }
-
-    function removeGoal(id) {
-      state.goals = state.goals.filter((g) => g.id !== id);
-      renderAll();
+    function deleteGoal(id) {
+      state.goals = state.goals.filter(x => x.id !== id);
       saveState();
+      renderAll();
     }
 
     function renderGoals() {
-      const container = document.getElementById('goals-list');
-      if (!container) return;
-
+      const box = document.getElementById('goalList');
       if (!state.goals.length) {
-        container.innerHTML = `<div class="sm:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 text-center text-xs text-slate-500">Nenhuma meta criada ainda.</div>`;
+        box.innerHTML = '<div class="sm:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-center text-xs text-slate-400">Nenhuma meta criada ainda.</div>';
         return;
       }
-
-      container.innerHTML = state.goals
-        .map((g) => {
-          const current = Number(g.current || 0);
-          const target = Math.max(1, Number(g.target || 1));
-          const pct = Math.min(100, Math.round((current / target) * 100));
-
-          return `
-            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 space-y-2.5">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <h3 class="text-xs sm:text-sm font-bold truncate">${escapeHTML(g.name)}</h3>
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${formatBRL(current)} de ${formatBRL(target)} (${pct}%)</p>
-                </div>
-                <button type="button" onclick="removeGoal('${g.id}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 shrink-0">✕</button>
-              </div>
-              <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                <div class="h-full bg-indigo-500 transition-all duration-300" style="width: ${pct}%"></div>
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                <button type="button" onclick="addGoalAmount('${g.id}', 50)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">+R$ 50</button>
-                <button type="button" onclick="addGoalAmount('${g.id}', 200)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">+R$ 200</button>
-                <div class="flex items-center gap-1 flex-1 min-w-[130px]">
-                  <input id="custom-goal-${g.id}" type="number" step="0.01" min="0.01" placeholder="Valor" class="w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1 text-[11px]" />
-                  <button type="button" onclick="addCustomGoalAmount('${g.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white shrink-0">Guardar</button>
-                </div>
-              </div>
+      box.innerHTML = state.goals.map(g => {
+        const pct = Math.min(100, (g.saved / (g.target || 1)) * 100);
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-bold text-sm">${g.name}</h4>
+              <button type="button" onclick="deleteGoal(${g.id})" class="text-xs text-rose-500">✕</button>
             </div>
-          `;
-        })
-        .join('');
+            <p class="text-xs text-slate-500 mb-2">${formatBRL(g.saved)} de ${formatBRL(g.target)} (${Math.round(pct)}%)</p>
+            <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
+              <div class="h-full bg-sky-500" style="width:${pct}%"></div>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="addToGoal(${g.id}, 50)" class="flex-1 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 text-xs font-semibold">+R$ 50</button>
+              <button type="button" onclick="addToGoal(${g.id}, 200)" class="flex-1 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 text-xs font-semibold">+R$ 200</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
+    // Gráficos
     function renderCharts() {
-      const openDebts = state.debts.filter((d) => !d.settled);
-      const balanceVal = Math.max(0, Number(state.manualBalance || 0));
-      const recVal = openDebts.filter((d) => d.type === 'receivable').reduce((s, d) => s + Number(d.amount || 0), 0);
-      const expVal = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const goalVal = state.goals.reduce((s, g) => s + Number(g.current || 0), 0);
-      const payVal = openDebts.filter((d) => d.type === 'payable').reduce((s, d) => s + Number(d.amount || 0), 0);
+      const monthEl = document.getElementById('chartMonthFilter');
+      const month = (monthEl && monthEl.value) ? monthEl.value : getCurrentMonthKey();
+      const realExpenses = state.expenses.filter(x => (x.month || getCurrentMonthKey()) === month);
+      const owedReal = state.debts.filter(d => d.type === 'receber' && !d.paid).reduce((s, d) => s + d.amount, 0);
+      const oweReal = state.debts.filter(d => d.type === 'pagar' && !d.paid).reduce((s, d) => s + d.amount, 0);
+      const goalsReal = state.goals.reduce((s, g) => s + g.saved, 0);
 
-      const overviewItems = [
-        { label: 'Saldo', value: balanceVal, color: '#06b6d4' },
-        { label: 'A receber', value: recVal, color: '#10b981' },
-        { label: 'Metas', value: goalVal, color: '#6366f1' },
-        { label: 'Gastos', value: expVal, color: '#f59e0b' },
-        { label: 'A pagar', value: payVal, color: '#f43f5e' }
+      // Valores fictícios de demonstração quando não há lançamentos no mês
+      const hasRealData = realExpenses.length > 0 || owedReal > 0 || oweReal > 0 || goalsReal > 0;
+      const expenses = realExpenses.length > 0 ? realExpenses : [
+        { desc: 'Mercado', amount: 185, category: 'Alimentação' },
+        { desc: 'Uber', amount: 64, category: 'Transporte' },
+        { desc: 'Internet', amount: 110, category: 'Moradia' },
+        { desc: 'Lanche', amount: 42, category: 'Alimentação' },
+        { desc: 'Cinema', amount: 78, category: 'Lazer' },
+        { desc: 'Farmácia', amount: 95, category: 'Outros' }
       ];
+      const totalExp = expenses.reduce((s, x) => s + x.amount, 0);
+      const owedToMe = hasRealData ? owedReal : 420;
+      const iOwe = hasRealData ? oweReal : 190;
+      const goalsTotal = hasRealData ? goalsReal : 650;
 
-      // Gráfico redondo (rosca) do contexto geral
-      const donutContainer = document.getElementById('chart-overview-donut');
-      if (donutContainer) {
-        const sumOverview = overviewItems.reduce((acc, item) => acc + item.value, 0);
-        if (sumOverview <= 0) {
-          donutContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Cadastre saldo, gastos, metas ou dívidas para ver o gráfico redondo.</p>`;
-        } else {
-          const radius = 44;
-          const circumference = 2 * Math.PI * radius;
-          let offsetAcc = 0;
+      const parts = [
+        { label: 'Me devem', val: owedToMe, color: '#10b981' },
+        { label: 'Eu devo', val: iOwe, color: '#f43f5e' },
+        { label: 'Gastos', val: totalExp, color: '#f59e0b' },
+        { label: 'Metas', val: goalsTotal, color: '#0ea5e9' }
+      ];
+      const totalRaw = parts.reduce((s, p) => s + p.val, 0);
+      const r = 60, cx = 80, cy = 80, circ = 2 * Math.PI * r;
+      let offset = 0;
 
-          const segmentsSvg = overviewItems
-            .filter((item) => item.value > 0)
-            .map((item) => {
-              const frac = item.value / sumOverview;
-              const dash = frac * circumference;
-              const gap = Math.max(0, circumference - dash);
-              const seg = `<circle cx="60" cy="60" r="${radius}" fill="none" stroke="${item.color}" stroke-width="14" stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}" stroke-dashoffset="${(-offsetAcc).toFixed(2)}" transform="rotate(-90 60 60)" />`;
-              offsetAcc += dash;
-              return seg;
-            })
-            .join('');
+      const segments = totalRaw > 0
+        ? parts.filter(p => p.val > 0).map(p => {
+            const len = (p.val / totalRaw) * circ;
+            const dashOffset = -offset;
+            offset += len;
+            return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${p.color}" stroke-width="18"
+              stroke-dasharray="${Math.max(len - 2.5, 0)} ${circ}" stroke-dashoffset="${dashOffset}"
+              stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})" filter="url(#donutShadow)" />`;
+          }).join('')
+        : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="18" />`;
 
-          const legendHtml = overviewItems
-            .map((item) => {
-              const pct = Math.round((item.value / sumOverview) * 100);
-              return `
-                <div class="flex items-center justify-between gap-2 text-[11px]">
-                  <span class="inline-flex items-center gap-1.5 font-semibold truncate">
-                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${item.color}"></span>
-                    <span class="truncate">${escapeHTML(item.label)}</span>
-                  </span>
-                  <span class="font-bold text-slate-600 dark:text-slate-300 shrink-0">${formatBRL(item.value)} (${pct}%)</span>
-                </div>
-              `;
-            })
-            .join('');
+      document.getElementById('donutChart').innerHTML = `
+        <svg viewBox="0 0 160 160" class="w-full h-full">
+          <defs>
+            <filter id="donutShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-opacity="0.2" />
+            </filter>
+          </defs>
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="currentColor" class="text-slate-200/70 dark:text-slate-800/80" stroke-width="18" />
+          ${segments}
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+          <span class="text-[9px] font-semibold uppercase tracking-wider text-slate-400">${hasRealData ? 'Movimentado' : 'Exemplo'}</span>
+          <span class="text-sm font-extrabold mt-0.5">${formatBRL(totalRaw)}</span>
+        </div>
+      `;
 
-          donutContainer.innerHTML = `
-            <div class="flex flex-col sm:flex-row items-center gap-3">
-              <svg viewBox="0 0 120 120" class="w-28 h-28 shrink-0">
-                <circle cx="60" cy="60" r="${radius}" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="14" />
-                ${segmentsSvg}
-                <text x="60" y="57" text-anchor="middle" class="fill-slate-400" style="font-size:8px;font-weight:700;">TOTAL</text>
-                <text x="60" y="69" text-anchor="middle" class="fill-slate-800 dark:fill-slate-100" style="font-size:9px;font-weight:800;">${escapeHTML(formatBRL(sumOverview))}</text>
-              </svg>
-              <div class="w-full space-y-1.5">${legendHtml}</div>
+      document.getElementById('donutLegend').innerHTML = parts.map(p => {
+        const pct = totalRaw > 0 ? Math.round((p.val / totalRaw) * 100) : 0;
+        return `<span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full shadow-sm" style="background:${p.color}"></span>${p.label} <strong class="text-slate-400">${pct}%</strong></span>`;
+      }).join('');
+
+      const cats = {};
+      expenses.forEach(x => { cats[x.category] = (cats[x.category] || 0) + x.amount; });
+      const catBox = document.getElementById('categoryBars');
+      const entries = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+      catBox.innerHTML = entries.map(([cat, val]) => {
+        const pct = Math.min(100, (val / (totalExp || 1)) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium">${cat}</span>
+              <span class="font-bold">${formatBRL(val)} <span class="text-[10px] text-slate-400">(${Math.round(pct)}%)</span></span>
             </div>
+            <div class="w-full h-2.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden shadow-inner">
+              <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderWaveChart(expenses, totalExp, !realExpenses.length);
+      renderAreaChart(expenses, owedToMe, iOwe, !realExpenses.length);
+    }
+
+    function setAreaChartMode(mode) {
+      areaChartMode = mode === 'dividas' ? 'dividas' : 'saldo';
+      const btnSaldo = document.getElementById('areaMode-saldo');
+      const btnDividas = document.getElementById('areaMode-dividas');
+      if (btnSaldo && btnDividas) {
+        btnSaldo.className = areaChartMode === 'saldo'
+          ? 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-600 text-white shadow-sm transition'
+          : 'px-2.5 py-1 rounded-lg text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+        btnDividas.className = areaChartMode === 'dividas'
+          ? 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-sky-600 text-white shadow-sm transition'
+          : 'px-2.5 py-1 rounded-lg text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+      }
+      renderCharts();
+    }
+
+    function renderAreaChart(expenses, owedToMe, iOwe, isDemo = false) {
+      const box = document.getElementById('areaChartBox');
+      if (!box) return;
+
+      const titleEl = document.getElementById('areaChartTitle');
+      const subEl = document.getElementById('areaChartSubtitle');
+      const legendEl = document.getElementById('areaChartLegend');
+
+      const isDebtMode = areaChartMode === 'dividas';
+      const ordered = [...expenses].reverse();
+      const labels = ordered.map((x, i) => x.desc ? x.desc.slice(0, 7) : `D${i + 1}`);
+      const stepCount = Math.max(labels.length, 2);
+
+      let primarySeries = [];
+      let secondarySeries = [];
+      let primaryColor = '#10b981';
+      let secondaryColor = '#f59e0b';
+      let primaryGradId = 'areaIncGrad';
+      let secondaryGradId = 'areaExpGrad';
+
+      if (isDebtMode) {
+        const openDebts = state.debts.filter(d => !d.paid);
+        const receivableItems = openDebts.filter(d => d.type === 'receber');
+        const payableItems = openDebts.filter(d => d.type === 'pagar');
+
+        const targetRec = receivableItems.length ? receivableItems.reduce((s, d) => s + d.amount, 0) : owedToMe;
+        const targetPay = payableItems.length ? payableItems.reduce((s, d) => s + d.amount, 0) : iOwe;
+
+        primarySeries = labels.map((_, i) => {
+          const ratio = (i + 1) / stepCount;
+          return Math.round(targetRec * ratio);
+        });
+        secondarySeries = labels.map((_, i) => {
+          const ratio = (i + 1) / stepCount;
+          return Math.round(targetPay * ratio);
+        });
+
+        primaryColor = '#0ea5e9';
+        secondaryColor = '#f43f5e';
+        primaryGradId = 'areaRecGrad';
+        secondaryGradId = 'areaPayGrad';
+
+        if (titleEl) titleEl.textContent = 'Gráfico em Áreas (Dívidas × Receber)';
+        if (subEl) subEl.textContent = isDemo ? 'Exemplo de evolução entre valores a receber e dívidas' : 'Evolução acumulada entre valores a receber e dívidas';
+        if (legendEl) {
+          legendEl.innerHTML = `
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Receber</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Dívidas</span>
+          `;
+        }
+      } else {
+        let accExp = 0;
+        secondarySeries = ordered.map(x => {
+          accExp += x.amount;
+          return accExp;
+        });
+
+        const baseIncome = Math.max(
+          (Number(state.balance) || 0) + accExp,
+          owedToMe + accExp,
+          accExp * 1.45,
+          isDemo ? 950 : 200
+        );
+        primarySeries = secondarySeries.map((_, i) => {
+          const ratio = stepCount > 1 ? i / (stepCount - 1) : 1;
+          return Math.round(baseIncome * (0.55 + 0.45 * ratio));
+        });
+
+        if (titleEl) titleEl.textContent = 'Gráfico em Áreas (Saldo × Gasto)';
+        if (subEl) subEl.textContent = 'Camadas acumuladas com preenchimento em gradiente';
+        if (legendEl) {
+          legendEl.innerHTML = `
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Saldo</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Gasto</span>
           `;
         }
       }
 
-      // Gráfico em onda ("cobrinha") suave do contexto geral
-      const waveContainer = document.getElementById('chart-overview-wave');
-      if (waveContainer) {
-        const maxWave = Math.max(1, ...overviewItems.map((i) => i.value));
-        const width = 280;
-        const topY = 18;
-        const bottomY = 82;
-        const stepX = width / Math.max(1, overviewItems.length - 1);
+      const w = 540, h = 175, padX = 34, padY = 26;
+      const maxVal = Math.max(...primarySeries, ...secondarySeries, 100);
+      const stepX = stepCount > 1 ? (w - padX * 2) / (stepCount - 1) : 0;
 
-        const pts = overviewItems.map((item, idx) => {
-          const x = idx * stepX;
-          const ratio = Math.min(1, item.value / maxWave);
-          const y = bottomY - ratio * (bottomY - topY);
-          return { x, y, label: item.label, value: item.value, color: item.color };
-        });
+      const mapPts = arr => arr.map((v, i) => ({
+        x: padX + i * stepX,
+        y: h - padY - (v / maxVal) * (h - padY * 2),
+        v,
+        label: labels[i] || `P${i + 1}`
+      }));
 
-        let smoothPath = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-        for (let i = 0; i < pts.length - 1; i++) {
+      const incPts = mapPts(primarySeries);
+      const expPts = mapPts(secondarySeries);
+
+      const buildSmoothPath = pts => {
+        let d = `M ${pts[0].x} ${pts[0].y}`;
+        for (let i = 1; i < pts.length; i++) {
+          const prev = pts[i - 1];
           const curr = pts[i];
-          const next = pts[i + 1];
-          const midX = ((curr.x + next.x) / 2).toFixed(1);
-          smoothPath += ` C ${midX} ${curr.y.toFixed(1)}, ${midX} ${next.y.toFixed(1)}, ${next.x.toFixed(1)} ${next.y.toFixed(1)}`;
+          const cx = (prev.x + curr.x) / 2;
+          d += ` C ${cx} ${prev.y}, ${cx} ${curr.y}, ${curr.x} ${curr.y}`;
         }
-        const areaPath = `${smoothPath} L ${pts[pts.length - 1].x.toFixed(1)} 96 L ${pts[0].x.toFixed(1)} 96 Z`;
-
-        const dotsSvg = pts
-          .map(
-            (p) =>
-              `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${p.color}" stroke="#ffffff" stroke-width="1.5" />`
-          )
-          .join('');
-
-        const labelsHtml = pts
-          .map(
-            (p) =>
-              `<div class="text-center min-w-0">
-                <p class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">${escapeHTML(p.label)}</p>
-                <p class="text-[10px] font-extrabold truncate">${escapeHTML(formatBRL(p.value))}</p>
-              </div>`
-          )
-          .join('');
-
-        waveContainer.innerHTML = `
-          <svg viewBox="0 0 280 105" class="w-full h-28 overflow-visible">
-            <defs>
-              <linearGradient id="meuBolsoWaveGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.35" />
-                <stop offset="50%" stop-color="#10b981" stop-opacity="0.35" />
-                <stop offset="100%" stop-color="#6366f1" stop-opacity="0.35" />
-              </linearGradient>
-              <linearGradient id="meuBolsoStrokeGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#06b6d4" />
-                <stop offset="50%" stop-color="#10b981" />
-                <stop offset="100%" stop-color="#6366f1" />
-              </linearGradient>
-            </defs>
-            <line x1="0" y1="50" x2="280" y2="50" stroke="rgba(148,163,184,0.22)" stroke-dasharray="3 3" />
-            <path d="${areaPath}" fill="url(#meuBolsoWaveGrad)" />
-            <path d="${smoothPath}" fill="none" stroke="url(#meuBolsoStrokeGrad)" stroke-width="3" stroke-linecap="round" />
-            ${dotsSvg}
-          </svg>
-          <div class="grid grid-cols-5 gap-1 pt-1">${labelsHtml}</div>
-        `;
-      }
-
-      const expContainer = document.getElementById('chart-expenses-categories');
-      const expTotalEl = document.getElementById('chart-expenses-total');
-      if (expContainer) {
-        const totalsByCat = {};
-        let grandTotal = 0;
-        state.expenses.forEach((e) => {
-          const cat = e.category || 'Outros';
-          const amt = Number(e.amount || 0);
-          totalsByCat[cat] = (totalsByCat[cat] || 0) + amt;
-          grandTotal += amt;
-        });
-
-        if (expTotalEl) expTotalEl.textContent = formatBRL(grandTotal);
-
-        const entries = Object.entries(totalsByCat).sort((a, b) => b[1] - a[1]);
-        if (!entries.length || grandTotal <= 0) {
-          expContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-2">Adicione gastos para visualizar o gráfico por categoria.</p>`;
-        } else {
-          const barColors = ['bg-amber-500', 'bg-emerald-500', 'bg-indigo-500', 'bg-rose-500', 'bg-cyan-500'];
-          expContainer.innerHTML = entries
-            .map(([cat, amt], idx) => {
-              const pct = Math.min(100, Math.round((amt / grandTotal) * 100));
-              const color = barColors[idx % barColors.length];
-              return `
-                <div class="space-y-1">
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="font-semibold">${escapeHTML(cat)}</span>
-                    <span class="font-bold text-slate-600 dark:text-slate-300">${formatBRL(amt)} (${pct}%)</span>
-                  </div>
-                  <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div class="h-full ${color} transition-all duration-300" style="width: ${pct}%"></div>
-                  </div>
-                </div>
-              `;
-            })
-            .join('');
-        }
-      }
-
-      const debtsContainer = document.getElementById('chart-debts-bars');
-      if (debtsContainer) {
-        const openDebts = state.debts.filter((d) => !d.settled);
-        const rec = openDebts.filter((d) => d.type === 'receivable').reduce((s, d) => s + Number(d.amount || 0), 0);
-        const pay = openDebts.filter((d) => d.type === 'payable').reduce((s, d) => s + Number(d.amount || 0), 0);
-        const maxVal = Math.max(1, rec, pay);
-        const recPct = Math.round((rec / maxVal) * 100);
-        const payPct = Math.round((pay / maxVal) * 100);
-
-        debtsContainer.innerHTML = `
-          <div class="space-y-1">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold text-emerald-700 dark:text-emerald-300">Quem me deve</span>
-              <span class="font-extrabold">${formatBRL(rec)}</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${recPct}%"></div>
-            </div>
-          </div>
-          <div class="space-y-1">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold text-rose-700 dark:text-rose-300">Eu devo</span>
-              <span class="font-extrabold">${formatBRL(pay)}</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div class="h-full bg-rose-500 transition-all duration-300" style="width: ${payPct}%"></div>
-            </div>
-          </div>
-        `;
-      }
-
-      const goalsContainer = document.getElementById('chart-goals-bars');
-      if (goalsContainer) {
-        if (!state.goals.length) {
-          goalsContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-2">Crie metas para acompanhar o progresso.</p>`;
-        } else {
-          goalsContainer.innerHTML = state.goals
-            .map((g) => {
-              const target = Math.max(1, Number(g.target || 1));
-              const pct = Math.min(100, Math.round((Number(g.current || 0) / target) * 100));
-              return `
-                <div class="space-y-1">
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="font-semibold truncate">${escapeHTML(g.name)}</span>
-                    <span class="font-bold text-indigo-600 dark:text-indigo-400">${pct}%</span>
-                  </div>
-                  <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div class="h-full bg-indigo-500 transition-all duration-300" style="width: ${pct}%"></div>
-                  </div>
-                </div>
-              `;
-            })
-            .join('');
-        }
-      }
-    }
-
-    function readNotificationFormValues() {
-      const titleEl = document.getElementById('notif-custom-title');
-      const bodyEl = document.getElementById('notif-custom-body');
-      const styleEl = document.getElementById('notif-custom-style');
-      const freqEl = document.getElementById('notif-custom-freq');
-      const channelEl = document.getElementById('notif-custom-channel');
-      const soundEl = document.getElementById('notif-custom-sound');
-      const vibEl = document.getElementById('notif-custom-vibrate');
-
-      return {
-        title: titleEl ? titleEl.value.trim() : state.notifConfig.title,
-        body: bodyEl ? bodyEl.value.trim() : state.notifConfig.body,
-        style: styleEl ? styleEl.value : state.notifConfig.style,
-        frequency: freqEl ? freqEl.value : state.notifConfig.frequency,
-        channel: channelEl ? channelEl.value : state.notifConfig.channel,
-        sound: soundEl ? soundEl.checked : Boolean(state.notifConfig.sound),
-        vibrate: vibEl ? vibEl.checked : Boolean(state.notifConfig.vibrate)
-      };
-    }
-
-    function renderNotificationPreview() {
-      const box = document.getElementById('notif-preview-box');
-      if (!box) return;
-      const cfg = readNotificationFormValues();
-
-      const styles = {
-        emerald: 'bg-emerald-50/90 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-100',
-        amber: 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-950 dark:text-amber-100',
-        rose: 'bg-rose-50/90 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-950 dark:text-rose-100',
-        indigo: 'bg-indigo-50/90 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800 text-indigo-950 dark:text-indigo-100'
+        return d;
       };
 
-      box.className = `rounded-2xl border p-3 transition-all ${styles[cfg.style] || styles.emerald}`;
+      const incLine = buildSmoothPath(incPts);
+      const incArea = `${incLine} L ${incPts[incPts.length - 1].x} ${h - padY} L ${incPts[0].x} ${h - padY} Z`;
+
+      const expLine = buildSmoothPath(expPts);
+      const expArea = `${expLine} L ${expPts[expPts.length - 1].x} ${h - padY} L ${expPts[0].x} ${h - padY} Z`;
+
       box.innerHTML = `
-        <div class="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider opacity-75">
-          <span>${escapeHTML(cfg.frequency || 'Imediata / Manual')}</span>
-          <span>${cfg.sound ? '🔊 Som' : '🔇 Mudo'} • ${cfg.vibrate ? '📳 Vibra' : 'Sem vibra'}</span>
-        </div>
-        <p class="text-xs sm:text-sm font-extrabold mt-1 break-words">${escapeHTML(cfg.title || 'Sem título')}</p>
-        <p class="text-xs mt-0.5 break-words opacity-90">${escapeHTML(cfg.body || 'Sem mensagem')}</p>
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
+          <defs>
+            <linearGradient id="areaIncGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0.02" />
+            </linearGradient>
+            <linearGradient id="areaExpGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.50" />
+              <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.06" />
+            </linearGradient>
+            <linearGradient id="areaRecGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.03" />
+            </linearGradient>
+            <linearGradient id="areaPayGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.04" />
+            </linearGradient>
+            <filter id="areaShadow" x="-10%" y="-20%" width="120%" height="140%">
+              <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity="0.18" />
+            </filter>
+          </defs>
+
+          <line x1="${padX}" y1="${padY}" x2="${w - padX}" y2="${padY}" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-dasharray="4 4" />
+          <line x1="${padX}" y1="${h / 2}" x2="${w - padX}" y2="${h / 2}" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-dasharray="4 4" />
+          <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="currentColor" class="text-slate-300 dark:text-slate-700" />
+
+          <path d="${incArea}" fill="url(#${primaryGradId})" />
+          <path d="${incLine}" fill="none" stroke="${primaryColor}" stroke-width="2.75" stroke-linecap="round" filter="url(#areaShadow)" />
+
+          <path d="${expArea}" fill="url(#${secondaryGradId})" />
+          <path d="${expLine}" fill="none" stroke="${secondaryColor}" stroke-width="2.75" stroke-linecap="round" filter="url(#areaShadow)" />
+
+          ${incPts.map(p => `
+            <circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#fff" stroke="${primaryColor}" stroke-width="2" />
+            <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${primaryColor}">${state.privacy ? '••' : `R$${Math.round(p.v)}`}</text>
+          `).join('')}
+
+          ${expPts.map(p => `
+            <circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#fff" stroke="${secondaryColor}" stroke-width="2" />
+            <text x="${p.x}" y="${h - 7}" text-anchor="middle" font-size="9.5" fill="currentColor" class="text-slate-400">${p.label}</text>
+          `).join('')}
+        </svg>
       `;
     }
 
-    function saveCustomNotificationTemplate() {
-      state.notifConfig = readNotificationFormValues();
-      saveState();
-      renderNotificationPreview();
-      showToast('Modelo salvo', 'Sua configuração modificada de notificação foi salva.', state.notifConfig.style);
-    }
-
-    async function requestDeviceNotificationPermission() {
-      if (!('Notification' in window)) {
-        showToast('Modo app ativo', 'Seu ambiente usa alerta visual direto no app sem aviso genérico.', 'indigo');
-        return;
-      }
-      try {
-        const perm = await Notification.requestPermission();
-        if (perm === 'granted') {
-          showToast('Permissão concedida', 'Notificações do navegador habilitadas.', 'emerald');
-        } else {
-          showToast('Alerta no app', 'Sem permissão externa; o app exibirá o alerta visual modificado.', 'amber');
-        }
-      } catch (err) {
-        showToast('Alerta no app', 'Exibindo alerta visual diretamente no aplicativo.', 'indigo');
-      }
-    }
-
-    async function dispatchModifiedNotification(cfg) {
-      if (cfg.sound) playSoftTone();
-      if (cfg.vibrate && navigator.vibrate) {
-        try { navigator.vibrate([90, 50, 90]); } catch (e) {}
-      }
-
-      if (cfg.channel !== 'device') {
-        showToast(cfg.title, cfg.body, cfg.style);
-      }
-
-      if (cfg.channel !== 'inapp' && 'Notification' in window && Notification.permission === 'granted') {
-        try {
-          new Notification(cfg.title, {
-            body: cfg.body,
-            silent: !cfg.sound
-          });
-        } catch (err) {
-          if (cfg.channel === 'device') {
-            showToast(cfg.title, cfg.body, cfg.style);
-          }
-        }
-      } else if (cfg.channel === 'device') {
-        showToast(cfg.title, cfg.body, cfg.style);
-      }
-
-      state.notificationsLog.unshift({
-        id: 'n-' + Date.now(),
-        title: cfg.title,
-        body: cfg.body,
-        style: cfg.style,
-        channel: cfg.channel,
-        time: formatTimeNow()
-      });
-      state.notificationsLog = state.notificationsLog.slice(0, 15);
-      renderNotifications();
-      saveState();
-    }
-
-    function handleSaveAndSendCustomNotification(event) {
-      event.preventDefault();
-      const cfg = readNotificationFormValues();
-      if (!cfg.title || !cfg.body) return;
-      state.notifConfig = cfg;
-      saveState();
-      renderNotificationPreview();
-      dispatchModifiedNotification(cfg);
-    }
-
-    function renderNotifications() {
-      const titleEl = document.getElementById('notif-custom-title');
-      const bodyEl = document.getElementById('notif-custom-body');
-      const styleEl = document.getElementById('notif-custom-style');
-      const freqEl = document.getElementById('notif-custom-freq');
-      const channelEl = document.getElementById('notif-custom-channel');
-      const soundEl = document.getElementById('notif-custom-sound');
-      const vibEl = document.getElementById('notif-custom-vibrate');
-
-      const cfg = state.notifConfig || getDefaultState().notifConfig;
-      if (titleEl && document.activeElement !== titleEl) titleEl.value = cfg.title || '';
-      if (bodyEl && document.activeElement !== bodyEl) bodyEl.value = cfg.body || '';
-      if (styleEl && document.activeElement !== styleEl) styleEl.value = cfg.style || 'emerald';
-      if (freqEl && document.activeElement !== freqEl) freqEl.value = cfg.frequency || 'Imediata / Manual';
-      if (channelEl && document.activeElement !== channelEl) channelEl.value = cfg.channel || 'inapp';
-      if (soundEl) soundEl.checked = Boolean(cfg.sound);
-      if (vibEl) vibEl.checked = Boolean(cfg.vibrate);
-
-      renderNotificationPreview();
-
-      const logEl = document.getElementById('notifications-log');
-      if (!logEl) return;
-
-      if (!state.notificationsLog.length) {
-        logEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-2">Nenhuma notificação disparada ainda.</p>`;
-        return;
-      }
-
-      logEl.innerHTML = state.notificationsLog
-        .map(
-          (item) => `
-          <div class="flex items-start justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-slate-800 p-2.5">
-            <div class="min-w-0">
-              <p class="text-xs font-bold break-words">${escapeHTML(item.title)}</p>
-              <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 break-words">${escapeHTML(item.body)}</p>
-            </div>
-            <span class="text-[10px] text-slate-400 shrink-0">${escapeHTML(item.time || '')}</span>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    function renderSettings() {
-      const pixInput = document.getElementById('pix-key-input');
-      const budgetInput = document.getElementById('monthly-budget-input');
-      const balanceInput = document.getElementById('manual-balance-input');
-      const quickBalanceInput = document.getElementById('quick-balance-input');
-      if (pixInput && document.activeElement !== pixInput) pixInput.value = state.pixKey || '';
-      if (budgetInput && document.activeElement !== budgetInput) budgetInput.value = state.monthlyBudget || 2500;
-      if (balanceInput && document.activeElement !== balanceInput) balanceInput.value = state.manualBalance ?? 0;
-      if (quickBalanceInput && document.activeElement !== quickBalanceInput) quickBalanceInput.value = state.manualBalance ?? 0;
-    }
-
-    function toggleQuickBalanceEditor() {
-      const box = document.getElementById('quick-balance-editor');
-      const input = document.getElementById('quick-balance-input');
+    function renderWaveChart(expenses, totalExp, isDemo = false) {
+      const box = document.getElementById('waveChartBox');
+      const summary = document.getElementById('waveSummary');
       if (!box) return;
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden') && input) {
-        input.value = state.manualBalance ?? 0;
-        input.focus();
+      if (summary) summary.textContent = `${isDemo ? 'Exemplo: ' : ''}${formatBRL(totalExp)}`;
+
+      const ordered = [...expenses].reverse();
+      const values = ordered.map(x => x.amount);
+      const labels = ordered.map(x => x.desc.slice(0, 8));
+
+      const w = 520, h = 160, padX = 32, padY = 28;
+      const maxVal = Math.max(...values, 20);
+      const stepX = values.length > 1 ? (w - padX * 2) / (values.length - 1) : 0;
+
+      const pts = values.map((v, i) => ({
+        x: padX + i * stepX,
+        y: h - padY - (v / maxVal) * (h - padY * 2),
+        v,
+        label: labels[i]
+      }));
+
+      let linePath = `M ${pts[0].x} ${pts[0].y}`;
+      for (let i = 1; i < pts.length; i++) {
+        const prev = pts[i - 1];
+        const curr = pts[i];
+        const cx = (prev.x + curr.x) / 2;
+        linePath += ` C ${cx} ${prev.y}, ${cx} ${curr.y}, ${curr.x} ${curr.y}`;
       }
+      const areaPath = `${linePath} L ${pts[pts.length - 1].x} ${h - padY} L ${pts[0].x} ${h - padY} Z`;
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
+          <defs>
+            <linearGradient id="waveAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.45" />
+              <stop offset="65%" stop-color="#10b981" stop-opacity="0.12" />
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0.01" />
+            </linearGradient>
+            <linearGradient id="waveLineGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#059669" />
+              <stop offset="50%" stop-color="#10b981" />
+              <stop offset="100%" stop-color="#0ea5e9" />
+            </linearGradient>
+            <filter id="waveGlow" x="-10%" y="-20%" width="120%" height="140%">
+              <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#10b981" flood-opacity="0.38" />
+            </filter>
+          </defs>
+          <line x1="${padX}" y1="${padY}" x2="${w - padX}" y2="${padY}" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-dasharray="4 4" />
+          <line x1="${padX}" y1="${h / 2}" x2="${w - padX}" y2="${h / 2}" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-dasharray="4 4" />
+          <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="currentColor" class="text-slate-300 dark:text-slate-700" />
+          <path d="${areaPath}" fill="url(#waveAreaGrad)" />
+          <path d="${linePath}" fill="none" stroke="url(#waveLineGrad)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#waveGlow)" />
+          ${pts.map(p => `
+            <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#fff" stroke="#10b981" stroke-width="2.5" />
+            <text x="${p.x}" y="${p.y - 11}" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" class="text-slate-700 dark:text-slate-200">${state.privacy ? '••' : `R$${Math.round(p.v)}`}</text>
+            <text x="${p.x}" y="${h - 6}" text-anchor="middle" font-size="10" fill="currentColor" class="text-slate-400">${p.label}</text>
+          `).join('')}
+        </svg>
+      `;
     }
 
-    function applyQuickBalance() {
-      const input = document.getElementById('quick-balance-input');
-      if (!input) return;
-      const val = parseFloat(input.value);
-      if (isNaN(val)) {
-        showToast('Saldo inválido', 'Digite um valor numérico para o saldo.', 'amber');
+    // Chat (Compassa)
+    function appendChat(sender, text) {
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = sender === 'user'
+        ? 'ml-auto max-w-[82%] bg-emerald-600 text-white rounded-2xl rounded-tr-sm px-3.5 py-2 text-xs'
+        : 'mr-auto max-w-[85%] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2 text-xs';
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function resetChat() {
+      document.getElementById('chatMessages').innerHTML = '';
+      appendChat('bot', 'Oi! Eu sou o Compassa. Posso te mostrar seu saldo, quem te deve, seus gastos do mês ou o andamento das suas metas.');
+    }
+
+    function quickAsk(q) {
+      document.getElementById('chatInput').value = q;
+      handleChatSubmit({ preventDefault: () => {} });
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      appendChat('user', q);
+
+      const lower = q.toLowerCase();
+
+      // Registro rápido pelo chat: ex "gastei R$ 14 com lanche"
+      const spendMatch = q.match(/(?:gastei|paguei|comprei)\s*(?:r\$\s*)?(\d+(?:[.,]\d{1,2})?)(?:\s*(?:com|em|no|na|de)\s+(.+))?/i);
+      if (spendMatch) {
+        const val = parseFloat(spendMatch[1].replace(',', '.'));
+        const desc = (spendMatch[2] || 'Gasto rápido').trim();
+        if (!isNaN(val) && val > 0) {
+          const month = getCurrentMonthKey();
+          state.expenses.unshift({ id: Date.now(), desc, amount: val, category: 'Alimentação', month });
+          if (state.autoBalance) state.balance = (Number(state.balance) || 0) - val;
+          saveState();
+          renderAll();
+          const msg = `Registrei "${desc}" (${formatBRL(val)}) e já descontei do seu saldo! Novo saldo: ${formatBRL(state.balance)}.`;
+          showToast('Gasto lançado pelo chat', `${desc}: -${formatBRL(val)}`, 'amber');
+          setTimeout(() => appendChat('bot', msg), 200);
+          return;
+        }
+      }
+
+      const owed = state.debts.filter(d => d.type === 'receber' && !d.paid).reduce((s, d) => s + d.amount, 0);
+      const owe = state.debts.filter(d => d.type === 'pagar' && !d.paid).reduce((s, d) => s + d.amount, 0);
+      const month = getCurrentMonthKey();
+      const exp = state.expenses.filter(x => (x.month || month) === month).reduce((s, x) => s + x.amount, 0);
+      const goals = state.goals.reduce((s, g) => s + g.saved, 0);
+
+      let reply = `Seu saldo manual está em ${formatBRL(state.balance)}. Você tem ${formatBRL(owed)} a receber, ${formatBRL(owe)} a pagar, gastou ${formatBRL(exp)} neste mês e guardou ${formatBRL(goals)} em metas.`;
+      if (lower.includes('deve')) reply = `Você tem ${formatBRL(owed)} para receber e ${formatBRL(owe)} para pagar.`;
+      else if (lower.includes('gast')) reply = `Seus gastos neste mês somam ${formatBRL(exp)} de um limite de ${formatBRL(state.budgetLimit)}.`;
+      else if (lower.includes('meta')) reply = `Você já acumulou ${formatBRL(goals)} em ${state.goals.length} meta(s).`;
+
+      setTimeout(() => appendChat('bot', reply), 250);
+    }
+
+    function startVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('Voz indisponível', 'Seu navegador não suporta entrada por voz.', 'amber');
         return;
       }
-      state.manualBalance = val;
-      const box = document.getElementById('quick-balance-editor');
-      if (box) box.classList.add('hidden');
-      renderAll();
-      saveState();
-      showToast('Saldo atualizado', `Saldo manual definido em ${formatBRL(val)}.`, 'emerald');
+      const rec = new SR();
+      rec.lang = 'pt-BR';
+      rec.onresult = ev => {
+        document.getElementById('chatInput').value = ev.results[0][0].transcript;
+      };
+      rec.start();
     }
 
-    function saveManualBalance(event) {
-      event.preventDefault();
-      const input = document.getElementById('manual-balance-input');
-      if (!input) return;
-      const val = parseFloat(input.value);
-      if (isNaN(val)) {
-        showToast('Saldo inválido', 'Digite um valor numérico para o saldo.', 'amber');
+    // Alertas
+    function triggerCustomAlert() {
+      const title = document.getElementById('alertTitle').value || 'Alerta Meu Bolso';
+      const msg = document.getElementById('alertMsg').value || '';
+      const style = document.getElementById('alertStyle').value || 'emerald';
+      showToast(title, msg, style);
+      state.alertHistory.unshift({ time: new Date().toLocaleString('pt-BR'), title, msg });
+      saveState();
+      renderAlerts();
+    }
+
+    function saveAlertTemplate() {
+      state.alertTemplate = {
+        title: document.getElementById('alertTitle').value,
+        msg: document.getElementById('alertMsg').value,
+        style: document.getElementById('alertStyle').value
+      };
+      saveState();
+      showToast('Modelo salvo', 'Seu alerta personalizado foi salvo.', 'emerald');
+    }
+
+    function renderAlerts() {
+      const box = document.getElementById('alertHistory');
+      if (!state.alertHistory.length) {
+        box.innerHTML = '<p class="text-slate-400">Nenhum alerta disparado ainda.</p>';
         return;
       }
-      state.manualBalance = val;
-      renderAll();
-      saveState();
-      showToast('Saldo atualizado', `Saldo manual definido em ${formatBRL(val)}.`, 'emerald');
+      box.innerHTML = state.alertHistory.slice(0, 10).map(a => `
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+          <p class="font-semibold">${a.title} <span class="font-normal text-slate-400">• ${a.time}</span></p>
+          <p class="text-slate-500">${a.msg}</p>
+        </div>
+      `).join('');
     }
 
-    function adjustManualBalance(delta) {
-      state.manualBalance = Number(state.manualBalance || 0) + Number(delta || 0);
-      renderAll();
-      saveState();
-      showToast('Saldo ajustado', `Novo saldo manual: ${formatBRL(state.manualBalance)}.`, 'emerald');
+    // Dados, Backup e PIN
+    function openPixModal() {
+      const modal = document.getElementById('pixModal');
+      document.getElementById('pixModalKeyInput').value = state.pixKey || '';
+      modal.classList.remove('hidden');
     }
 
-    function savePixKey(event) {
-      event.preventDefault();
-      const input = document.getElementById('pix-key-input');
-      if (!input) return;
-      state.pixKey = input.value.trim();
+    function closePixModal() {
+      document.getElementById('pixModal').classList.add('hidden');
+    }
+
+    function savePixFromModal() {
+      const key = document.getElementById('pixModalKeyInput').value.trim();
+      state.pixKey = key;
+      document.getElementById('pixKeyInput').value = key;
       saveState();
-      showToast('Chave Pix salva', 'Sua chave Pix foi atualizada.', 'emerald');
+      showToast('Pix atualizado', 'Sua chave Pix foi salva com sucesso.', 'emerald');
+    }
+
+    function copyCustomPixCharge() {
+      const name = (document.getElementById('pixChargeName').value || '').trim();
+      const val = parseFloat(document.getElementById('pixChargeValue').value);
+      const valStr = !isNaN(val) && val > 0
+        ? val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+        : '';
+      if (!state.pixKey) {
+        showToast('Aviso', 'Salve sua chave Pix primeiro.', 'amber');
+        return;
+      }
+      const greeting = name ? `Oi ${name}! ` : 'Oi! ';
+      const amountText = valStr ? `referente a ${valStr}` : 'quando puder';
+      const msg = `${greeting}Segue minha chave Pix (${amountText}):\n${state.pixKey}`;
+      copyTextFallback(msg);
+      showToast('Cobrança copiada', 'Pronta para colar no WhatsApp!', 'emerald');
+    }
+
+    function savePixKey() {
+      state.pixKey = document.getElementById('pixKeyInput').value.trim();
+      saveState();
+      showToast('Pix salvo', 'Chave Pix atualizada.', 'emerald');
     }
 
     function copyPixKey() {
-      const key = (document.getElementById('pix-key-input')?.value || state.pixKey || '').trim();
-      if (!key) {
-        showToast('Sem chave Pix', 'Preencha uma chave Pix primeiro.', 'amber');
-        return;
-      }
-      try {
-        const temp = document.createElement('textarea');
-        temp.value = key;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        document.body.removeChild(temp);
-        showToast('Pix copiado', key, 'emerald');
-      } catch (err) {
-        showToast('Chave Pix', key, 'indigo');
+      if (!state.pixKey) return showToast('Aviso', 'Nenhuma chave Pix salva.', 'amber');
+      copyTextFallback(state.pixKey);
+      showToast('Copiado', 'Chave Pix copiada!', 'sky');
+    }
+
+    function saveBudgetLimit() {
+      const v = parseFloat(document.getElementById('budgetLimitInput').value);
+      if (!isNaN(v) && v > 0) {
+        state.budgetLimit = v;
+        saveState();
+        renderAll();
+        showToast('Limite salvo', `Novo limite: ${formatBRL(v)}`, 'emerald');
       }
     }
 
-    function saveMonthlyBudget(event) {
-      event.preventDefault();
-      const input = document.getElementById('monthly-budget-input');
-      if (!input) return;
-      const val = parseFloat(input.value);
-      if (isNaN(val) || val <= 0) return;
-      state.monthlyBudget = val;
-      renderAll();
+    function toggleAutoBalance() {
+      state.autoBalance = document.getElementById('autoBalanceToggle').checked;
       saveState();
-      showToast('Limite atualizado', `Orçamento mensal definido em ${formatBRL(val)}.`, 'indigo');
     }
 
-    function resetDemoData() {
-      const currentMode = state.viewMode;
-      const currentTheme = state.theme;
-      state = getDefaultState();
-      state.viewMode = currentMode;
-      state.theme = currentTheme;
-      saveState();
-      applyTheme();
-      applyViewMode();
-      switchTab('chat');
-      renderAll();
-      showToast('Dados restaurados', 'Estado padrão carregado com sucesso.', 'emerald');
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'meu-bolso-backup.json';
+      a.click();
     }
 
+    function exportCSV() {
+      const rows = [['Tipo', 'Descricao', 'Valor', 'Mes/Status']];
+      state.expenses.forEach(x => rows.push(['Gasto', x.desc, x.amount, x.month || '']));
+      state.debts.forEach(d => rows.push([d.type === 'receber' ? 'Me devem' : 'Eu devo', d.person, d.amount, d.paid ? 'Quitado' : 'Em aberto']));
+      const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'meu-bolso-relatorio.csv';
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...structuredClone(defaultState), ...JSON.parse(reader.result) };
+          saveState();
+          renderAll();
+          showToast('Backup restaurado', 'Seus dados foram importados.', 'emerald');
+        } catch (err) {
+          showToast('Erro', 'Arquivo JSON inválido.', 'rose');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      state = structuredClone(defaultState);
+      saveState();
+      renderAll();
+      showToast('Restaurado', 'Os dados voltaram ao padrão.', 'amber');
+    }
+
+    function savePin() {
+      const pin = document.getElementById('pinSetInput').value.trim();
+      if (!/^\d{4}$/.test(pin)) return showToast('PIN inválido', 'Digite exatamente 4 números.', 'rose');
+      state.pin = pin;
+      saveState();
+      showToast('PIN ativado', 'O bloqueio está pronto para uso.', 'emerald');
+    }
+
+    function removePin() {
+      state.pin = '';
+      saveState();
+      showToast('PIN desativado', 'Bloqueio removido.', 'amber');
+    }
+
+    function lockNow() {
+      if (!state.pin) return showToast('Aviso', 'Ative um PIN de 4 dígitos primeiro.', 'amber');
+      document.getElementById('pinUnlockInput').value = '';
+      document.getElementById('pinUnlockError').classList.add('hidden');
+      document.getElementById('pinLockOverlay').classList.remove('hidden');
+    }
+
+    function checkPinUnlock() {
+      const val = document.getElementById('pinUnlockInput').value.trim();
+      if (val === state.pin) {
+        document.getElementById('pinLockOverlay').classList.add('hidden');
+      } else {
+        document.getElementById('pinUnlockError').classList.remove('hidden');
+      }
+    }
+
+    // Renderização geral
     function renderAll() {
-      applyPrivacyIcon();
-      renderSummaryCards();
-      renderMessages();
+      const month = getCurrentMonthKey();
+      const owed = state.debts.filter(d => d.type === 'receber' && !d.paid).reduce((s, d) => s + d.amount, 0);
+      const owe = state.debts.filter(d => d.type === 'pagar' && !d.paid).reduce((s, d) => s + d.amount, 0);
+      const exp = state.expenses.filter(x => (x.month || month) === month).reduce((s, x) => s + x.amount, 0);
+      const goals = state.goals.reduce((s, g) => s + g.saved, 0);
+
+      document.getElementById('summaryBalance').textContent = formatBRL(state.balance);
+      document.getElementById('summaryOwedToMe').textContent = formatBRL(owed);
+      document.getElementById('summaryIOwe').textContent = formatBRL(owe);
+      document.getElementById('summaryExpenses').textContent = formatBRL(exp);
+      document.getElementById('summaryGoals').textContent = formatBRL(goals);
+
+      document.getElementById('pixKeyInput').value = state.pixKey || '';
+      document.getElementById('budgetLimitInput').value = state.budgetLimit || 2000;
+      const autoToggle = document.getElementById('autoBalanceToggle');
+      if (autoToggle) autoToggle.checked = !!state.autoBalance;
+      const badge = document.getElementById('autoBalanceBadge');
+      if (badge) badge.textContent = state.autoBalance ? 'Desconto automático ativo' : 'Desconto automático pausado';
+
       renderDebts();
       renderExpenses();
+      renderRecurringBills();
       renderGoals();
-      renderCharts();
-      renderNotifications();
-      renderSettings();
+      renderAlerts();
+      if (currentTab === 'graficos') renderCharts();
     }
 
-    function initMeuBolso() {
-      if (!state || typeof state !== 'object') {
-        state = getDefaultState();
-      }
-      setupPWAInstallSupport();
+    window.addEventListener('DOMContentLoaded', () => {
+      const m = getCurrentMonthKey();
+      document.getElementById('expenseMonthFilter').value = m;
+      document.getElementById('chartMonthFilter').value = m;
+      document.getElementById('alertTitle').value = state.alertTemplate.title;
+      document.getElementById('alertMsg').value = state.alertTemplate.msg;
+      document.getElementById('alertStyle').value = state.alertTemplate.style;
+
       applyTheme();
-      applyViewMode();
-      switchTab(state.activeTab || 'chat');
+      applyLayoutMode();
+      resetChat();
       renderAll();
-    }
-
-    document.addEventListener('click', (event) => {
-      const menu = document.getElementById('more-menu-popover');
-      const btn = document.getElementById('btn-more-menu');
-      if (!menu || menu.classList.contains('hidden')) return;
-      if (!menu.contains(event.target) && btn && !btn.contains(event.target)) {
-        menu.classList.add('hidden');
-      }
+      switchTab('chat');
+      if (state.pin) lockNow();
     });
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initMeuBolso);
-    } else {
-      initMeuBolso();
-    }
   </script>
 </body>
 </html>
