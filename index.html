@@ -2237,42 +2237,67 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      const m = getCurrentMonthKey();
-      document.getElementById('expenseMonthFilter').value = m;
-      document.getElementById('chartMonthFilter').value = m;
-      document.getElementById('alertTitle').value = state.alertTemplate.title;
-      document.getElementById('alertMsg').value = state.alertTemplate.msg;
-      document.getElementById('alertStyle').value = state.alertTemplate.style;
-
       try {
-        const savedSpace = sessionStorage.getItem('meu_bolso_space_id');
-        if (savedSpace) cloudSpaceId = normalizeSpaceCode(savedSpace);
-      } catch (e) {}
+        const m = getCurrentMonthKey();
+        const expMonth = document.getElementById('expenseMonthFilter');
+        if (expMonth) expMonth.value = m;
+        const chartMonth = document.getElementById('chartMonthFilter');
+        if (chartMonth) chartMonth.value = m;
+        const tpl = state.alertTemplate || defaultState.alertTemplate;
+        const alertTitle = document.getElementById('alertTitle');
+        if (alertTitle) alertTitle.value = tpl.title || '';
+        const alertMsg = document.getElementById('alertMsg');
+        if (alertMsg) alertMsg.value = tpl.msg || '';
+        const alertStyle = document.getElementById('alertStyle');
+        if (alertStyle) alertStyle.value = tpl.style || 'emerald';
 
-      setupInstallManifest();
-      applyTheme();
-      applyLayoutMode();
-      resetChat();
-      renderAll();
-      switchTab('chat');
-      if (state.pin) lockAppNow();
+        try {
+          const savedSpace = sessionStorage.getItem('meu_bolso_space_id');
+          if (savedSpace) cloudSpaceId = normalizeSpaceCode(savedSpace);
+        } catch (e) {}
+
+        setupInstallManifest();
+        applyTheme();
+        applyLayoutMode();
+        resetChat();
+        renderAll();
+        switchTab('chat');
+        if (state.pin) lockAppNow();
+      } catch (err) {
+        console.error('Erro ao inicializar Meu Bolso:', err);
+      }
     });
   </script>
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     window._cloudFirestore = { doc, setDoc, onSnapshot };
 
+    function resolveFirebaseConfig() {
+      if (typeof window.__MEU_BOLSO_FIREBASE_CONFIG__ === 'object' && window.__MEU_BOLSO_FIREBASE_CONFIG__) {
+        return window.__MEU_BOLSO_FIREBASE_CONFIG__;
+      }
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+      }
+      return null;
+    }
+
     async function initCloudSync() {
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          updateCloudSyncUI('Ambiente sem configuração de nuvem ativa (salvo localmente).');
+        const firebaseConfig = resolveFirebaseConfig();
+        if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
+          updateCloudSyncUI(
+            cloudSpaceId
+              ? `Espaço "${cloudSpaceId}" salvo, mas este link não fornece credenciais de nuvem (modo local).`
+              : 'Este link não tem nuvem configurada (modo local).'
+          );
           return;
         }
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
+
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
         cloudAuth = getAuth(app);
         cloudDb = getFirestore(app);
 
@@ -2289,7 +2314,8 @@
         }
       } catch (err) {
         console.error('Falha ao iniciar nuvem:', err);
-        updateCloudSyncUI('Modo local ativo (nuvem indisponível neste link).');
+        const code = err && err.code ? ` (${err.code})` : '';
+        updateCloudSyncUI(`Falha ao conectar na nuvem${code}. Usando modo local.`);
       }
     }
 
