@@ -595,6 +595,23 @@
             Descontar/somar automaticamente no saldo manual ao lançar gastos ou quitar dívidas
           </label>
 
+          <!-- Sincronização entre Celular e PC (Espaço Compartilhado) -->
+          <div class="p-3.5 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/60 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold">Sincronização na nuvem (Celular e PC)</p>
+                <p id="cloudSyncStatusText" class="text-[11px] text-slate-600 dark:text-slate-300">Modo local (use o mesmo código nos dois aparelhos)</p>
+              </div>
+              <span id="cloudSyncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Offline</span>
+            </div>
+            <div class="flex gap-2">
+              <input id="cloudSpaceInput" type="text" placeholder="Ex: familia-2026 ou meu-bolso-ana"
+                class="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs" />
+              <button type="button" onclick="connectCloudSpace()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">Conectar</button>
+              <button type="button" onclick="disconnectCloudSpace()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold transition">Desconectar</button>
+            </div>
+          </div>
+
           <!-- Bloqueio por PIN -->
           <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
@@ -749,6 +766,104 @@
     let areaChartMode = 'saldo';
     let zoomedChartType = null;
     let deferredInstallPrompt = null;
+    let cloudDb = null;
+    let cloudAuth = null;
+    let cloudUser = null;
+    let cloudUnsubscribe = null;
+    let cloudSpaceId = '';
+    let isApplyingCloudState = false;
+
+    function getCurrentMonthKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    function formatBRL(value) {
+      if (state && state.privacy) return 'R$ ••••';
+      const num = Number(value) || 0;
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function copyTextFallback(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(title, body, style = 'emerald') {
+      const el = document.getElementById('appToast');
+      const titleEl = document.getElementById('appToastTitle');
+      const bodyEl = document.getElementById('appToastBody');
+      if (!el || !titleEl || !bodyEl) return;
+
+      const styles = {
+        emerald: 'bg-emerald-50 dark:bg-emerald-950 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-100',
+        amber: 'bg-amber-50 dark:bg-amber-950 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-100',
+        rose: 'bg-rose-50 dark:bg-rose-950 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-100',
+        sky: 'bg-sky-50 dark:bg-sky-950 border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-100'
+      };
+      el.className = `fixed top-4 left-1/2 -translate-x-1/2 z-[90] w-[92%] max-w-md rounded-2xl border shadow-xl p-4 transition-all duration-300 ${styles[style] || styles.emerald}`;
+      titleEl.textContent = title || 'Aviso';
+      bodyEl.textContent = body || '';
+      el.classList.remove('hidden');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => closeToast(), 3600);
+    }
+
+    function closeToast() {
+      const el = document.getElementById('appToast');
+      if (el) el.classList.add('hidden');
+    }
+
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.body.classList.toggle('dark-surface', isDark);
+      document.body.classList.toggle('light-surface', !isDark);
+      const btn = document.getElementById('themeBtn');
+      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+      if (currentTab === 'graficos') renderCharts();
+    }
+
+    function applyLayoutMode() {
+      const shell = document.getElementById('appShell');
+      const textEl = document.getElementById('layoutToggleText');
+      const isMobileMode = state.layoutMode === 'mobile';
+      if (shell) {
+        shell.classList.toggle('max-w-md', isMobileMode);
+        shell.classList.toggle('lg:max-w-6xl', !isMobileMode);
+      }
+      if (textEl) textEl.textContent = isMobileMode ? 'Modo PC' : 'Modo Celular';
+    }
+
+    function toggleLayoutMode() {
+      state.layoutMode = state.layoutMode === 'mobile' ? 'pc' : 'mobile';
+      saveState();
+      applyLayoutMode();
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -763,96 +878,8 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
-    }
-
-    function getCurrentMonthKey() {
-      const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    }
-
-    function formatBRL(value) {
-      if (state.privacy) return 'R$ •••••';
-      return (Number(value) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
-
-    function copyTextFallback(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-
-    function showToast(title, body, style = 'emerald') {
-      const toast = document.getElementById('appToast');
-      if (!toast) return;
-      const styles = {
-        emerald: 'bg-emerald-50 dark:bg-emerald-950 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-100',
-        amber: 'bg-amber-50 dark:bg-amber-950 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-100',
-        rose: 'bg-rose-50 dark:bg-rose-950 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-100',
-        sky: 'bg-sky-50 dark:bg-sky-950 border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-100'
-      };
-      toast.className = `fixed top-4 left-1/2 -translate-x-1/2 z-[90] w-[92%] max-w-md rounded-2xl border shadow-xl p-4 transition-all duration-300 ${styles[style] || styles.emerald}`;
-      const titleEl = document.getElementById('appToastTitle');
-      const bodyEl = document.getElementById('appToastBody');
-      if (titleEl) titleEl.textContent = title;
-      if (bodyEl) bodyEl.textContent = body;
-      toast.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(closeToast, 4000);
-    }
-
-    function closeToast() {
-      const toast = document.getElementById('appToast');
-      if (toast) toast.classList.add('hidden');
-    }
-
-    // Tema e Layout
-    function applyTheme() {
-      const isDark = state.theme === 'dark';
-      document.documentElement.classList.toggle('dark', isDark);
-      document.body.classList.toggle('dark-surface', isDark);
-      document.body.classList.toggle('light-surface', !isDark);
-      document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
-    }
-
-    function toggleTheme() {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      saveState();
-      applyTheme();
-    }
-
-    function toggleLayoutMode() {
-      state.layoutMode = state.layoutMode === 'mobile' ? 'pc' : 'mobile';
-      applyLayoutMode();
-      saveState();
-    }
-
-    function applyLayoutMode() {
-      const shell = document.getElementById('appShell') || document.querySelector('main')?.parentElement || document.body;
-      const nav = document.getElementById('bottomTabs');
-      const txt = document.getElementById('layoutToggleText');
-      if (state.layoutMode === 'mobile') {
-        if (shell) {
-          shell.classList.remove('max-w-4xl', 'max-w-5xl', 'lg:max-w-6xl', 'lg:px-8', 'lg:pt-7');
-          shell.classList.add('max-w-md');
-        }
-        if (nav) {
-          nav.classList.remove('max-w-2xl', 'lg:max-w-3xl');
-          nav.classList.add('max-w-md', 'px-1');
-        }
-        if (txt) txt.textContent = 'Modo PC';
-      } else {
-        if (shell) {
-          shell.classList.remove('max-w-md', 'max-w-5xl');
-          shell.classList.add('max-w-4xl', 'lg:max-w-6xl', 'lg:px-8', 'lg:pt-7');
-        }
-        if (nav) {
-          nav.classList.remove('max-w-md', 'px-1');
-          nav.classList.add('max-w-2xl', 'lg:max-w-3xl');
-        }
-        if (txt) txt.textContent = 'Modo Celular';
+      if (!isApplyingCloudState) {
+        pushStateToCloud();
       }
     }
 
@@ -2069,7 +2096,144 @@
       renderAlerts();
       renderPinStatus();
       updateInstallUI();
+      updateCloudSyncUI();
       if (currentTab === 'graficos') renderCharts();
+    }
+
+    // Sincronização em tempo real na nuvem (Espaço Compartilhado)
+    function normalizeSpaceCode(raw) {
+      return String(raw || '')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 48);
+    }
+
+    function updateCloudSyncUI(customMsg) {
+      const input = document.getElementById('cloudSpaceInput');
+      const status = document.getElementById('cloudSyncStatusText');
+      const badge = document.getElementById('cloudSyncBadge');
+      if (input && document.activeElement !== input) {
+        input.value = cloudSpaceId || '';
+      }
+      if (!status || !badge) return;
+
+      if (customMsg) {
+        status.textContent = customMsg;
+      } else if (cloudSpaceId && cloudUser) {
+        status.textContent = `Conectado ao espaço "${cloudSpaceId}" • Alterações sincronizam em tempo real`;
+      } else if (cloudSpaceId) {
+        status.textContent = `Espaço "${cloudSpaceId}" salvo. Conectando...`;
+      } else {
+        status.textContent = 'Modo local (use o mesmo código nos dois aparelhos)';
+      }
+
+      if (cloudSpaceId && cloudUser) {
+        badge.textContent = 'Sincronizado';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+      } else {
+        badge.textContent = 'Offline';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+      }
+    }
+
+    function getCloudSpaceDocRef() {
+      if (!cloudDb || !cloudSpaceId || !window._cloudFirestore) return null;
+      const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'default-app-id';
+      const { doc } = window._cloudFirestore;
+      return doc(cloudDb, 'artifacts', appId, 'public', 'data', 'spaces', cloudSpaceId);
+    }
+
+    async function pushStateToCloud() {
+      try {
+        if (!cloudUser || !cloudSpaceId || !window._cloudFirestore) return;
+        const ref = getCloudSpaceDocRef();
+        if (!ref) return;
+        const { setDoc } = window._cloudFirestore;
+        const payload = {
+          ...state,
+          updatedAt: Date.now(),
+          updatedBy: cloudUser.uid
+        };
+        await setDoc(ref, payload, { merge: true });
+      } catch (err) {
+        console.error('Erro ao enviar estado para nuvem:', err);
+      }
+    }
+
+    function subscribeToCloudSpace() {
+      if (cloudUnsubscribe) {
+        cloudUnsubscribe();
+        cloudUnsubscribe = null;
+      }
+      if (!cloudUser || !cloudSpaceId || !window._cloudFirestore) {
+        updateCloudSyncUI();
+        return;
+      }
+      const ref = getCloudSpaceDocRef();
+      if (!ref) return;
+      const { onSnapshot, setDoc } = window._cloudFirestore;
+
+      cloudUnsubscribe = onSnapshot(
+        ref,
+        (snap) => {
+          if (snap.exists()) {
+            const remote = snap.data() || {};
+            const { updatedAt, updatedBy, ...cleanData } = remote;
+            isApplyingCloudState = true;
+            state = { ...structuredClone(defaultState), ...cleanData };
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+            applyTheme();
+            applyLayoutMode();
+            renderAll();
+            isApplyingCloudState = false;
+            updateCloudSyncUI();
+          } else {
+            // Cria o espaço na nuvem com os dados atuais do aparelho
+            pushStateToCloud();
+            updateCloudSyncUI();
+          }
+        },
+        (err) => {
+          console.error('Erro no listener da nuvem:', err);
+          updateCloudSyncUI('Não foi possível sincronizar neste ambiente.');
+        }
+      );
+    }
+
+    async function connectCloudSpace() {
+      const input = document.getElementById('cloudSpaceInput');
+      const code = normalizeSpaceCode(input ? input.value : '');
+      if (!code) {
+        showToast('Código inválido', 'Digite um código de letras e números (ex: meu-bolso-123).', 'amber');
+        return;
+      }
+      cloudSpaceId = code;
+      try {
+        sessionStorage.setItem('meu_bolso_space_id', code);
+      } catch (e) {}
+      updateCloudSyncUI();
+      if (window._initCloudSync) {
+        await window._initCloudSync();
+      }
+      showToast('Espaço conectado', `Usando o código "${code}" nos dois aparelhos.`, 'sky');
+    }
+
+    function disconnectCloudSpace() {
+      if (cloudUnsubscribe) {
+        cloudUnsubscribe();
+        cloudUnsubscribe = null;
+      }
+      cloudSpaceId = '';
+      try {
+        sessionStorage.removeItem('meu_bolso_space_id');
+      } catch (e) {}
+      updateCloudSyncUI();
+      showToast('Desconectado', 'Voltamos para o modo local deste aparelho.', 'amber');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -2080,6 +2244,11 @@
       document.getElementById('alertMsg').value = state.alertTemplate.msg;
       document.getElementById('alertStyle').value = state.alertTemplate.style;
 
+      try {
+        const savedSpace = sessionStorage.getItem('meu_bolso_space_id');
+        if (savedSpace) cloudSpaceId = normalizeSpaceCode(savedSpace);
+      } catch (e) {}
+
       setupInstallManifest();
       applyTheme();
       applyLayoutMode();
@@ -2088,6 +2257,44 @@
       switchTab('chat');
       if (state.pin) lockAppNow();
     });
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window._cloudFirestore = { doc, setDoc, onSnapshot };
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          updateCloudSyncUI('Ambiente sem configuração de nuvem ativa (salvo localmente).');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        cloudAuth = getAuth(app);
+        cloudDb = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(cloudAuth, __initial_auth_token);
+        } else {
+          await signInAnonymously(cloudAuth);
+        }
+
+        cloudUser = cloudAuth.currentUser;
+        updateCloudSyncUI();
+        if (cloudSpaceId) {
+          subscribeToCloudSpace();
+        }
+      } catch (err) {
+        console.error('Falha ao iniciar nuvem:', err);
+        updateCloudSyncUI('Modo local ativo (nuvem indisponível neste link).');
+      }
+    }
+
+    window._initCloudSync = initCloudSync;
+    initCloudSync();
   </script>
 </body>
 </html>
